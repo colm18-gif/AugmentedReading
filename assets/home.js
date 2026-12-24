@@ -1,6 +1,6 @@
 // Homepage: runs the drawings and opens them inside the chapter.
-import * as scenes from './scenes.js?v=20261224b';
-import {mount, calm} from './stage.js?v=20261224b';
+import * as scenes from './scenes.js?v=20261224c';
+import {mount, calm} from './stage.js?v=20261224c';
 
 document.querySelectorAll('[data-scene]').forEach(box => {
   const month = box.querySelector('input[type=range]');
@@ -9,8 +9,8 @@ document.querySelectorAll('[data-scene]').forEach(box => {
   box.querySelector('[data-sound]')?.addEventListener('click', () => { scene.sound(); touched(); });
 });
 
-/* The chapter: drag across a marked sentence, or press it, and its drawing opens below. */
-const page = document.querySelector('.chapter'), note = document.querySelector('#chapter-note');
+/* The chapter: press a marked sentence and its drawing opens below. */
+const page = document.querySelector('.chapter');
 if (page) {
   const marks = [...page.querySelectorAll('mark')];
   const drawing = m => document.getElementById(m.getAttribute('aria-controls'));
@@ -24,14 +24,6 @@ if (page) {
     const close = e.target.closest('[data-close]');
     if (close) { const m = marks.find(x => drawing(x).contains(close)); set(m, false); m.focus({preventScroll: true}); m.scrollIntoView({block: 'center', behavior: calm.matches ? 'auto' : 'smooth'}); return; }
     const m = e.target.closest('mark');
-    if (m && getSelection().isCollapsed) set(m, m.getAttribute('aria-expanded') !== 'true');
+    if (m) set(m, m.getAttribute('aria-expanded') !== 'true');
   });
-  document.addEventListener('pointerup', () => setTimeout(() => {
-    const s = getSelection();
-    if (s.isCollapsed || !page.contains(s.anchorNode)) return;
-    const words = s.toString().trim().split(/\s+/).length, hit = marks.filter(m => s.containsNode(m, true));
-    if (words < 5) note.textContent = 'Select five words or more.';
-    else if (!hit.length) note.textContent = 'No drawing is prepared for that sentence. Try one of the four underlined ones.';
-    else { hit.forEach(m => set(m, true)); note.textContent = ''; s.removeAllRanges(); }
-  }));
 }

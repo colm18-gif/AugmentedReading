@@ -30,8 +30,6 @@
 #reader mark.open .phrase{cursor:pointer;background:linear-gradient(var(--mark),var(--mark)) 0 100%/100% 4px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.06em 0;transition:background-size .3s}
 #reader mark.open .phrase:hover{background-size:100% 40%}
 #reader mark.open .phrase.now{background-size:100% 100%}
-#reader #reader-note{font:600 17px/1.5 var(--sans);min-height:0;margin:0 auto}
-#reader-note:empty{display:none}
 #reader .stage canvas{height:clamp(330px,calc(100svh - 372px),720px)}
 .stage canvas.fixed{cursor:default;touch-action:auto}
 .dial{display:flex;align-items:center}

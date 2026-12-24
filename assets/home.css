@@ -41,7 +41,6 @@ canvas:focus-visible{outline-offset:-5px}
 .scene figcaption{max-width:720px;margin:auto;padding:14px 24px 0;font-size:16px;line-height:1.5;color:var(--ink-muted)}
 .tools label{background:none;color:#fff;padding:0 4px;cursor:default}
 .tools input{width:min(260px,40vw);height:44px;accent-color:var(--mark);margin:0 8px 0 0}
-#chapter-note{max-width:720px;margin:0 auto;padding:0 24px;min-height:1.7em;font-weight:600;color:var(--ink)}
 
 .kinds{background:var(--mark);padding:clamp(64px,8vw,112px) var(--gutter)}
 .kinds-head{display:grid;grid-template-columns:1.5fr 1fr;gap:24px 64px;align-items:end;margin-bottom:clamp(36px,5vw,64px)}
