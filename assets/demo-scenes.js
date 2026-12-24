@@ -1,11 +1,11 @@
 // The demo's thirteen visuals. Same contract as scenes.js, plus focus(key): the part of the
 // passage the reader is on. Yellow marks that part.
-import {TAU, YELLOW, SANS, SERIF, clamp, sheet, label, storm as map} from './scenes.js?v=20261225d';
-import {world} from './world-data.js?v=20261225d';
-import {either} from './3d-tools.js?v=20261225d';
-import {field} from './3d-field.js?v=20261225d';
-import {globe} from './3d-globe.js?v=20261225d';
-import {painting} from './3d-picture.js?v=20261225d';
+import {TAU, YELLOW, SANS, SERIF, clamp, sheet, label, storm as map} from './scenes.js?v=20261225q';
+import {world} from './world-data.js?v=20261225q';
+import {either} from './3d-tools.js?v=20261225q';
+import {field} from './3d-field.js?v=20261225q';
+import {globe} from './3d-globe.js?v=20261225q';
+import {painting} from './3d-picture.js?v=20261225q';
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const ease = k => k * k * (3 - 2 * k);

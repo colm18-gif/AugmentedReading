@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <meta name="description" content="How AI Augmented Reading works — the five-step method, generation approaches, and architectural principles."/>
   <title>Technology · AI Augmented Reading</title>
+  <link rel="canonical" href="https://aiaugmentedreading.com/technology.html"/>
+  <link rel="preload" href="assets/fonts/literata-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:title" content="From an underlined passage to an inline visual"/><meta property="og:description" content="How the method works, in five steps. The publisher chooses the passages; the reader clicks one and it opens in place."/><meta property="og:type" content="website"/><meta property="og:url" content="https://aiaugmentedreading.com/technology.html"/><meta property="og:image" content="https://aiaugmentedreading.com/assets/share.jpg"/><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The AI Augmented Reading homepage: an underlined passage about a storm beside a moving weather map."><meta property="og:site_name" content="AI Augmented Reading"><meta name="twitter:card" content="summary_large_image"/>
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     :root{--paper:#F5F0E8;--paper-deep:#EDE8DC;--navy:#1A2744;--ink:#1C1811;--ink-soft:#3A3428;--ink-muted:#7A7060;--ink-faint:#B0A898;--gold:#C8920A;--gold-light:#E8B84C;--rule:rgba(28,24,17,0.12)}
@@ -53,7 +57,7 @@
     .approaches{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:1.75rem}
     .approach{background:var(--paper);padding:1.5rem}
     .approach-tag{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:.65rem}
-    .approach h4{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:.5rem;letter-spacing:-.005em}
+    .approach h3{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:.5rem;letter-spacing:-.005em}
     .approach p{font-size:.95rem;color:var(--ink-muted);line-height:1.6;margin-bottom:0;text-align:left}
 
     /* PULL QUOTE */
@@ -63,8 +67,8 @@
     .principles{display:flex;flex-direction:column;margin-top:1rem}
     .principle{padding:1.25rem 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr;gap:.5rem}
     .principle:first-child{border-top:1px solid var(--rule)}
-    .principle h4{font-family:'Playfair Display',serif;font-weight:700;font-size:1.15rem;line-height:1.25;color:var(--ink);letter-spacing:-.005em;display:flex;align-items:baseline;gap:.75rem}
-    .principle h4::before{content:'';width:6px;height:6px;background:var(--gold);border-radius:50%;flex-shrink:0;display:inline-block;transform:translateY(-2px)}
+    .principle h3{font-family:'Playfair Display',serif;font-weight:700;font-size:1.15rem;line-height:1.25;color:var(--ink);letter-spacing:-.005em;display:flex;align-items:baseline;gap:.75rem}
+    .principle h3::before{content:'';width:6px;height:6px;background:var(--gold);border-radius:50%;flex-shrink:0;display:inline-block;transform:translateY(-2px)}
     .principle p{font-size:1rem;color:var(--ink-soft);line-height:1.65;margin-bottom:0;padding-left:1.45rem}
 
     /* CTA BAND */
@@ -91,8 +95,8 @@
       .step-number{font-size:2rem}
     }
   </style>
-  <link rel="stylesheet" href="assets/redesign.css"/>
-  <script src="assets/site.js" defer></script>
+  <link rel="stylesheet" href="assets/redesign.css?v=20261225q"/>
+  <script src="assets/site.js?v=20261225q" defer></script>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -108,7 +112,7 @@
 <div class="page-hero">
   <div class="page-hero-inner">
     <div class="page-eyebrow">How it works</div>
-    <h1>From an underlined passage<br>to an inline visual.</h1>
+    <h1>From an underlined passage to an inline visual.</h1>
     <p class="page-lead">A publisher chooses the passages worth seeing and approves a visual for each. In the text they appear underlined. A reader clicks one and the visual opens in place, without leaving the document.</p>
   </div>
 </div>
@@ -173,17 +177,17 @@
     <div class="approaches">
       <div class="approach">
         <div class="approach-tag">Diagrammatic</div>
-        <h4>Animated diagrams</h4>
+        <h3>Animated diagrams</h3>
         <p>Process-based content &mdash; cardiac cycles, molecular pathways, chemical reactions &mdash; is rendered as structured diagrams whose elements derive from the passage itself.</p>
       </div>
       <div class="approach">
         <div class="approach-tag">Illustrative</div>
-        <h4>Generated visuals</h4>
+        <h3>Generated visuals</h3>
         <p>Scene-based content &mdash; landscapes, historical settings, architectural views &mdash; produces illustrative visuals constructed from the passage's descriptive language.</p>
       </div>
       <div class="approach">
         <div class="approach-tag">Textual</div>
-        <h4>Contextual insight</h4>
+        <h3>Contextual insight</h3>
         <p>Where a marked passage is better served by words than by a picture, the output is a brief, useful observation.</p>
       </div>
     </div>
@@ -198,32 +202,32 @@
 
     <div class="principles">
       <div class="principle">
-        <h4>Model-agnostic by design</h4>
+        <h3>Model-agnostic by design</h3>
         <p>The method does not depend on any particular AI provider or model. An implementer may use whichever model best suits each step, and may change models over time as the technology evolves.</p>
       </div>
 
       <div class="principle">
-        <h4>Platform-agnostic</h4>
+        <h3>Platform-agnostic</h3>
         <p>The method works across EPUB, PDF, and web-based reading interfaces. It is implementable at device level, application level, or platform level.</p>
       </div>
 
       <div class="principle">
-        <h4>No content modification required</h4>
+        <h3>No content modification required</h3>
         <p>The augmentation layer sits within the reading application. The underlying content file is untouched. Existing titles can be used as they are, with no re-authoring and no re-export. The editorial work is choosing the passages and approving the visuals.</p>
       </div>
 
       <div class="principle">
-        <h4>No dead ends</h4>
+        <h3>No dead ends</h3>
         <p>Only passages with an approved output are underlined, so every click leads to something. Readers never pick a sentence that cannot be augmented.</p>
       </div>
 
       <div class="principle">
-        <h4>Reader-initiated only</h4>
+        <h3>Reader-initiated only</h3>
         <p>The publisher decides what is available; the reader decides whether to open it. Until they click, all they see is an underline &mdash; unlike enhanced ebooks, which were always-on and disruptive.</p>
       </div>
 
       <div class="principle">
-        <h4>Reading position preserved</h4>
+        <h3>Reading position preserved</h3>
         <p>The visual is rendered without taking the reader away from where they were. When dismissed, the document reflows and the reader returns to the exact word they were reading.</p>
       </div>
     </div>
@@ -232,7 +236,7 @@
   <!-- CTA -->
   <div class="cta-box">
     <div class="cta-text">See the method working in the interactive prototype.</div>
-    <a href="/demo.html" class="btn-cta">View Demo &rarr;</a>
+    <a href="demo.html" class="btn-cta">View Demo &rarr;</a>
   </div>
 
 </div>

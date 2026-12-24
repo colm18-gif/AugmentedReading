@@ -75,3 +75,4 @@
 .dial{width:100%}
 .stage .dial input{flex:1;width:auto}
 }
+@media(max-width:360px){.book span{font-size:15px;padding:6px 8px 6px 18px}}
