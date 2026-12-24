@@ -1,7 +1,7 @@
 // The demo's thirteen visuals. Same contract as scenes.js, plus focus(key): the part of the
 // passage the reader is on. Yellow marks that part.
-import {TAU, YELLOW, SANS, SERIF, clamp, sheet, label, storm as map} from './scenes.js?v=20261224d';
-import {world} from './world-data.js?v=20261224d';
+import {TAU, YELLOW, SANS, SERIF, clamp, sheet, label, storm as map} from './scenes.js?v=20261224e';
+import {world} from './world-data.js?v=20261224e';
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const ease = k => k * k * (3 - 2 * k);

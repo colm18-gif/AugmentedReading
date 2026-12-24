@@ -1,11 +1,11 @@
 // Homepage: runs the drawings and opens them inside the chapter.
-import * as scenes from './scenes.js?v=20261224d';
-import {vault} from './abbey.js?v=20261224d';
-import {mount, calm} from './stage.js?v=20261224d';
+import * as scenes from './scenes.js?v=20261224e';
+import {vault} from './abbey.js?v=20261224e';
+import {mount, calm} from './stage.js?v=20261224e';
 
 document.querySelectorAll('[data-scene]').forEach(box => {
   const slider = box.querySelector('input[type=range]');
-  const {scene, touched, redraw} = mount(box, {...scenes, vault}[box.dataset.scene], {onFrame: s => { if (slider) slider.disabled = !!s.fixed; if (slider && document.activeElement !== slider) { slider.value = s.value ?? s.day; slider.setAttribute('aria-valuetext', s.says ?? s.month); } }});
+  const {scene, touched, redraw} = mount(box, {...scenes, vault}[box.dataset.scene], {onFrame: s => { if (slider && document.activeElement !== slider) { slider.value = s.value ?? s.day; slider.setAttribute('aria-valuetext', s.says ?? s.month); } }});
   slider?.addEventListener('input', () => { scene.set(+slider.value); redraw(); slider.setAttribute('aria-valuetext', scene.says ?? scene.month); });
   box.querySelector('[data-sound]')?.addEventListener('click', () => { scene.sound(); touched(); });
 });
