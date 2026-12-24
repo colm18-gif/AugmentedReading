@@ -39,7 +39,7 @@ canvas:focus-visible{outline-offset:-5px}
 .scene>div{overflow:hidden;min-height:0}
 .scene [data-scene]{position:relative;height:clamp(440px,68vh,680px)}
 .scene figcaption{max-width:720px;margin:auto;padding:14px 24px 0;font-size:16px;line-height:1.5;color:var(--ink-muted)}
-.tools label{background:none;color:#fff;padding:0 4px;cursor:default}
+.tools label{background:var(--sea);color:#fff;padding:14px 12px;cursor:default}
 .tools input{width:min(260px,40vw);height:44px;accent-color:var(--mark);margin:0 8px 0 0}
 
 .kinds{background:var(--mark);padding:clamp(64px,8vw,112px) var(--gutter)}
