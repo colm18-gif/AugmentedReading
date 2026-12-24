@@ -256,7 +256,7 @@ const alley = mode => screen => {
         if (wide || key === 'out' || key === 'body') spot(0, 14, A.end + 8, 0, -50 * u, 'Summer-house', key === 'out');
         if (key === 'paws') measure([-7, 0, A.paws + 3], [-7, 0, A.body], '20 yards', true);
         if (key === 'body') measure([-7, 0, A.body], [-7, 0, A.end], '50 yards', true);
-        if (wide) { spot(narrow ? -44 : -22, 0, A.gate + (narrow ? 4 : -20), 0, 0, 'The house is this way', false); spot(narrow ? 84 : 66, 0, narrow ? 470 : 440, 0, 0, 'The moor', false); }
+        if (wide) { spot(narrow ? -44 : -22, 0, A.gate - (narrow ? 12 : 20), 0, 0, 'The house is this way', false); spot(narrow ? 84 : 66, 0, narrow ? 470 : 440, 0, 0, 'The moor', false); }
       }
       if (mode === 'tracks') {
         // Name what the eye is on, and measure one stride.
