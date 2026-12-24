@@ -8,7 +8,7 @@
 .books{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:28px 22px}
 .book{position:relative;display:flex;flex-direction:column;aspect-ratio:2/3;background:var(--c);color:var(--t);text-decoration:none;border-radius:2px 5px 5px 2px;overflow:hidden;box-shadow:0 2px 3px #0004,0 16px 26px -10px #000a;transform-origin:50% 100%;transition:transform .3s cubic-bezier(.2,.8,.3,1),box-shadow .3s}
 .book img{display:block;width:100%;height:62%;object-fit:cover}
-.book span{flex:1;display:flex;align-items:center;padding:4px 12px 4px 18px;font:600 clamp(15px,1.32vw,18px)/1.15 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+.book span{flex:1;display:flex;align-items:center;padding:6px 14px 6px 22px;font:600 clamp(14px,1.2vw,17px)/1.25 var(--serif);letter-spacing:-.01em;text-wrap:balance}
 .book b,.book i{font:inherit}.book i{white-space:nowrap}
 /* The crease beside the spine. */
 .book::after{content:'';position:absolute;inset:0 auto 0 0;width:14px;background:linear-gradient(90deg,#fff3,#0000 30%,#0004 70%,#fff2 85%,#0000)}
@@ -25,6 +25,7 @@
 #reader .reader-source{font:italic 19px/1.4 var(--serif);color:var(--ink-muted);margin-top:-.6em}
 #reader mark{background-size:100% 5px}
 #reader mark:not(.open):hover{background-size:100% 45%}
+#reader mark .gap{display:block;height:.75em}
 #reader mark.open{background:none;cursor:auto}
 #reader mark.open .phrase{cursor:pointer;background:linear-gradient(var(--mark),var(--mark)) 0 100%/100% 4px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.06em 0;transition:background-size .3s}
 #reader mark.open .phrase:hover{background-size:100% 40%}

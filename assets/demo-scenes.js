@@ -112,7 +112,7 @@ export function heart(ctx) {
   const names = {ra: 'Right atrium', rv: 'Right ventricle', la: 'Left atrium', lv: 'Left ventricle'};
   let w, h, key = null, s, ox, oy;
   return {
-    size(W, H) { w = W; h = H; s = Math.min(w / 132, h / 156); ox = w / 2 - 61 * s; oy = 14 * s; },
+    size(W, H) { w = W; h = H; s = Math.min(w / 132, h / 156); ox = w / 2 - (w < 560 ? 58 : 61) * s; oy = 14 * s; },
     focus(k) { key = k; },
     frame(t, moving) {
       const beat = t * 72 / 60, p = beat % 1, atria = bump(p, .06, .2), vent = bump(p, .2, .55), filling = p > .58 || p < .2;
@@ -160,13 +160,19 @@ export function heart(ctx) {
       ctx.lineCap = 'round';
       for (const [d, r] of [['M56 43C44 48 36 66 30 74', 0], ['M60 44C64 62 60 84 57 106', 1], ['M62 45C74 52 84 60 86 76', 2]]) { ctx.strokeStyle = key === 'coronary' ? YELLOW : '#f0a08f'; ctx.lineWidth = key === 'coronary' ? 1.9 : .8; ctx.stroke(new Path2D(d)); }
       ctx.restore();
-      const at = (x, y) => [ox + x * s, oy + y * s], sm = w < 560 ? 12 : 14;
-      for (const c in names) tag(ctx, w < 560 ? names[c].replace('Right ', 'R. ').replace('Left ', 'L. ') : names[c], ...at(mid[c][0] + (c === 'rv' ? -4 : c === 'lv' ? 4 : 0), mid[c][1] + (c === 'rv' ? 2 : c === 'lv' ? 9 : 0)), {on: key === c, size: sm});
-      tag(ctx, 'Vena cava', ...at(17, 9), {on: key === 'vena', size: sm}); tag(ctx, 'Aorta', ...at(64, 5), {on: key === 'aorta', size: sm});
-      tag(ctx, 'To the lungs', ...at(101, 17), {on: key === 'lungs', size: sm}); tag(ctx, 'From the lungs', ...at(103, 66), {on: key === 'veins', size: sm});
-      if (key === 'tricuspid') tag(ctx, 'Tricuspid valve', ...at(17, 74), {on: true, size: sm});
-      if (key === 'mitral') tag(ctx, 'Mitral valve', ...at(93, 74), {on: true, size: sm});
-      if (key === 'coronary') tag(ctx, 'Coronary arteries', ...at(94, 88), {on: true, size: sm});
+      // Labels stand clear of the heart, each with a line to its part: [key, name, side, height, part].
+      const at = (x, y) => [ox + x * s, oy + y * s], sm = w < 560 ? 12 : 15, pad = 5;
+      ctx.font = `600 ${sm}px ${SANS}`;
+      const wide = Math.max(...Object.values(names).map(n => ctx.measureText(n).width)) + 14, L = Math.max(at(4, 0)[0], wide + pad), R = Math.min(at(104, 0)[0], w - wide - pad - 8);
+      for (const [k, n, side, y, x1, y1] of [
+        ['vena', 'Vena cava', 0, 8, 25, 8], ['ra', names.ra, 0, 52, 27, 54], ['tricuspid', 'Tricuspid valve', 0, 68, 32, 67], ['rv', names.rv, 0, 86, 33, 84],
+        ['lungs', 'To the lungs', 1, 13, 98, 24], ['veins', 'From the lungs', 1, 37, 104, 47], ['la', names.la, 1, 70, 78, 58], ['mitral', 'Mitral valve', 1, 82, 72, 68], ['lv', names.lv, 1, 94, 71, 88], ['coronary', 'Coronary arteries', 1, 104, 58, 102]]) {
+        const on = key === k; if (!on && ['tricuspid', 'mitral', 'coronary'].includes(k)) continue;
+        const Y = at(0, y)[1], X = side ? Math.min(R, w - ctx.measureText(n).width - 18) : L, end = at(x1, y1);
+        if (!tag.off) { ctx.strokeStyle = on ? '#0d2426' : 'rgba(13,36,38,.75)'; ctx.lineWidth = on ? 2.2 : 1.4; line(ctx, [[X, Y], end]); ctx.stroke(); ctx.fillStyle = on ? YELLOW : '#0d2426'; disc(ctx, ...end, on ? 5 : 3); ctx.fill(); if (on) ctx.stroke(); }
+        tag(ctx, n, X, Y, {on, size: sm, align: side ? 'left' : 'right'});
+      }
+      tag(ctx, 'Aorta', ...at(64, -2), {on: key === 'aorta', size: sm});
       // One trace, in step with the valves above.
       const y = h - 11 * s, x0 = w * .06, x1 = w * .94, a = 13 * s;
       ctx.strokeStyle = 'rgba(109,31,34,.25)'; ctx.lineWidth = 1; line(ctx, [[x0, y], [x1, y]]); ctx.stroke();

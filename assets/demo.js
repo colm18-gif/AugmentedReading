@@ -17,6 +17,7 @@ function show(book) {
   $('figcaption').textContent = book.caption;
   const mark = el('mark', {tabIndex: 0}), phrases = [];
   for (const part of book.passage) {
+    if (!part) { mark.append(el('span', {className: 'gap'})); continue; }
     if (typeof part === 'string') { mark.append(part); continue; }
     const node = el('span', {className: 'phrase', textContent: part[0]});
     phrases.push({node, words: part[0].replace(/[,.]$/, ''), key: part[1], note: part[2]});
