@@ -1,6 +1,6 @@
 // The thirteen sample chapters. In a passage, a phrase is [words, key, note]: pressing the words
 // moves the drawing to that key, and the note is shown beside them.
-import * as draw from './demo-scenes.js?v=20261224d';
+import * as draw from './demo-scenes.js?v=20261224e';
 
 export const books = [
   {id: 'planets', title: 'The Expanding Universe', make: draw.orrery,

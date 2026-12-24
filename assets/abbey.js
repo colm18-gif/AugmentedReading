@@ -1,6 +1,6 @@
 // The abbey: a ribbed Gothic nave in WebGL. It raises itself pillar by pillar, then yellow runs
 // down the stone where the weight goes. Proportions are typical of the style, not one building.
-import {TAU, YELLOW, SANS, clamp, sheet, label} from './scenes.js?v=20261224d';
+import {TAU, YELLOW, SANS, clamp, sheet, label} from './scenes.js?v=20261224e';
 
 const HALF = 4.2, BAY = 5, SPRING = 6.6, RISE = 4.9, FIRST = -1, LAST = 8, EYE = 1.75;
 // A pointed arch from two circular arcs: u from -1 to 1 across the span, 0 at the springing, 1 at the crown.
@@ -175,7 +175,8 @@ void main() {
   gl_FragColor = vec4(pow(clamp(c, 0., 1.), vec3(.4545)), 1.);
 }`;
 
-function engine() {
+// Exported so tools/abbey-frames.js can render the picture frames below.
+export function engine() {
   const canvas = sheet(8, 8), gl = canvas.getContext('webgl', {antialias: true, alpha: true, preserveDrawingBuffer: true});
   if (!gl) return null;
   const program = gl.createProgram();
@@ -197,33 +198,61 @@ function engine() {
   }};
 }
 
+// The same build as pictures, for browsers with 3D graphics switched off or too slow to use:
+// STEPS + 1 frames of building, then LOOP frames of the weight running down.
+export const FILM = {W: 1280, H: 700, STEPS: 24, LOOP: 12, eye: [.55, EYE, 1.1], pitch: .34, lens: (W, H) => Math.max(W * .37, H * .72), running: t => clamp((t - .94) / .06, 0, 1), period: 1 / .42};
+function film(redraw) {
+  const load = name => { const i = new Image(); i.onload = redraw; i.src = `assets/abbey/${name}.webp?v=20261224e`; return i; };
+  const loop = Array.from({length: FILM.LOOP}, (_, i) => load('run-' + i)), steps = Array.from({length: FILM.STEPS}, (_, i) => load('build-' + i));
+  steps.push(loop[0]);
+  const ready = i => i.naturalWidth > 0;
+  // Two neighbouring frames and how far between them we are.
+  return (built, t) => {
+    const set = built < 1 ? steps : loop, at = built < 1 ? built * FILM.STEPS : (t / FILM.period % 1) * FILM.LOOP, i = Math.floor(at);
+    const a = set[i], b = set[built < 1 ? i + 1 : (i + 1) % FILM.LOOP];
+    if (ready(a)) return [a, ready(b) ? b : a, at - i];
+    const near = [...set.keys()].filter(k => ready(set[k])).sort((p, q) => Math.abs(p - i) - Math.abs(q - i))[0];
+    return near === undefined ? null : [set[near], set[near], 0];
+  };
+}
+
 export function vault(ctx) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let w, h, f, sharp = 1, slow = 0, gl, yaw = 0, pitch = .34, gy = 0, gp = .34, built = 1, begun = false, held = false, last = 0;
-  const spare = new Image();
+  let pictures;
   return {
-    size(W, H, dpr) { w = W; h = H; sharp = Math.min(dpr, 1.5); f = Math.max(W * .37, H * .72); },
-    // True when this browser can only show the still picture, so there is nothing to steer.
-    get fixed() { return gl === null; },
+    size(W, H, dpr) { w = W; h = H; sharp = Math.min(dpr, 1.5); f = FILM.lens(W, H); },
     // The slider's position, and how it is read out.
     get value() { return built * 100; },
     get says() { return built < .3 ? 'pillars rising' : built < .5 ? 'ribs springing' : built < .65 ? 'keystones going in' : built < .97 ? 'stone filling in between the ribs' : 'finished'; },
     set(v) { built = v / 100; held = begun = true; },
     frame(t, moving) {
-      if (gl === undefined) { gl = engine(); if (!gl) { spare.src = 'assets/abbey.jpg'; spare.onload = () => this.frame(t, false); } }
-      if (moving && gl && !begun && !still.matches) { begun = true; built = .06; last = t; }
+      if (gl === undefined) { gl = engine(); }
+      if (moving && !begun && !still.matches) { begun = true; built = .06; last = t; }
       if (moving && begun && !held) built = Math.min(1, built + clamp(t - last, 0, .1) / 9);
       // On a slow graphics card, trade sharpness for smooth movement.
-      if (moving) { slow = t - last > .045 ? slow + 1 : Math.max(0, slow - 1); if (slow > 12 && sharp > .5) { sharp = Math.max(.5, sharp * .75); slow = 0; } }
+      if (moving) { slow = t - last > .045 ? slow + 1 : Math.max(0, slow - 1); if (gl && slow > 12) { if (sharp > .5) sharp = Math.max(.5, sharp * .7); else gl = null; slow = 0; } }
       last = t; yaw += (gy + Math.sin(t * .13) * .05 - yaw) * .07; pitch += (gp - pitch) * .07;
       const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#5d9fd0'); sky.addColorStop(1, '#fbe3bd'); ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
-      const eye = [.55 + Math.sin(t * .09) * .25, EYE, 1.1 + (1 - Math.cos(t * .07)) * 1.1], flow = clamp((built - .94) / .06, 0, 1);
-      if (!gl) { if (spare.naturalWidth) { const k = Math.max(w / spare.naturalWidth, h / spare.naturalHeight), W = spare.naturalWidth * k, H = spare.naturalHeight * k; ctx.drawImage(spare, (w - W) / 2, (h - H) / 2, W, H); } return; }
-      if (!gl.draw(Math.round(w * sharp), Math.round(h * sharp), {eye, yaw, pitch, f, w, h, built, time: t, flow})) { gl = undefined; return; }
-      ctx.drawImage(gl.canvas, 0, 0, w, h);
+      let eye = [.55 + Math.sin(t * .09) * .25, EYE, 1.1 + (1 - Math.cos(t * .07)) * 1.1], flow = FILM.running(built);
+      // The camera the picture was made with, and where its middle and scale land in this box.
+      let turn = yaw, tilt = pitch, lens = f, midX = w / 2, midY = h / 2;
+      if (gl) {
+        if (!gl.draw(Math.round(w * sharp), Math.round(h * sharp), {eye, yaw, pitch, f, w, h, built, time: t, flow})) { gl = undefined; return; }
+        ctx.drawImage(gl.canvas, 0, 0, w, h);
+      } else {
+        pictures ||= film(() => this.frame(last, false));
+        const now = pictures(built, t); if (!now) return;
+        // Slightly larger than the box, so there is room to look around.
+        const k = Math.max(w / FILM.W, h / FILM.H) * 1.12, W = FILM.W * k, H = FILM.H * k;
+        eye = FILM.eye; turn = 0; tilt = FILM.pitch; lens = FILM.lens(FILM.W, FILM.H) * k;
+        midX -= clamp(yaw * lens, (w - W) / 2, (W - w) / 2); midY += clamp((pitch - FILM.pitch) * lens, (h - H) / 2, (H - h) / 2);
+        ctx.drawImage(now[0], midX - W / 2, midY - H / 2, W, H);
+        ctx.globalAlpha = now[2]; ctx.drawImage(now[1], midX - W / 2, midY - H / 2, W, H); ctx.globalAlpha = 1;
+      }
       if (flow < .5) return;
       ctx.globalAlpha = (flow - .5) * 2;
-      const see = (x, y, z) => { const cy = Math.cos(yaw), sy = Math.sin(yaw), dx = x - eye[0], dz = z - eye[2], dy = y - eye[1], X = dx * cy - dz * sy, Z = dx * sy + dz * cy, d = Z * Math.cos(pitch) + dy * Math.sin(pitch); return d > .5 && [w / 2 + X / d * f, h / 2 - (dy * Math.cos(pitch) - Z * Math.sin(pitch)) / d * f]; };
+      const see = (x, y, z) => { const cy = Math.cos(turn), sy = Math.sin(turn), dx = x - eye[0], dz = z - eye[2], dy = y - eye[1], X = dx * cy - dz * sy, Z = dx * sy + dz * cy, d = Z * Math.cos(tilt) + dy * Math.sin(tilt); return d > .5 && [midX + X / d * lens, midY - (dy * Math.cos(tilt) - Z * Math.sin(tilt)) / d * lens]; };
       const rx = HALF * .5, spots = [['Keystone', see(0, SPRING + RISE - .7, BAY * 2.5), 0, 30], ['Rib', see(-rx, ceil(-rx, BAY * .25) - .4, BAY * 2.25), -46, 26], ['Pillar', see(HALF - .7, SPRING * .55, BAY * 2), -62, 0]], size = w < 560 ? 13 : 15;
       for (const [name, p, dx, dy] of spots) {
         if (!p || p[0] < 60 || p[0] > w - 20 || p[1] < 10 || p[1] > h - 40) continue;
