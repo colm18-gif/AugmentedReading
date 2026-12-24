@@ -1,7 +1,7 @@
 // The drawings on fiction.html, for chapter 3 of The Hound of the Baskervilles. Same contract as
 // scenes.js, plus focus(key): the part of the chapter the reader is on. Yellow marks that part.
 // Everything is drawn on a plain 2D canvas, so nothing here needs 3D graphics to be switched on.
-import {places, near, far} from './fiction-moor-places.js?v=20261225f';
+import {places, near, far} from './fiction-moor-places.js?v=20261225q';
 
 const TAU = Math.PI * 2, YELLOW = '#f8ef3f', SANS = '"Atkinson Hyperlegible Next", Arial, sans-serif';
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
@@ -282,7 +282,7 @@ export const opening = ctx => { const a = walk(ctx); a.bare = true; return a; };
 const files = {};
 const picture = src => files[src] ||= new Promise((yes, no) => { const i = new Image(); i.onload = () => { const s = sheet(i.width, i.height), c = s.getContext('2d', {willReadFrequently: true}); c.drawImage(i, 0, 0); yes(c.getImageData(0, 0, i.width, i.height)); }; i.onerror = no; i.src = src; });
 const layer = async name => {
-  const [col, rel] = await Promise.all([picture(`assets/fiction/${name}.webp?v=20261225f`), picture(`assets/fiction/${name}-height.png?v=20261225f`)]), n = rel.width, H = new Float32Array(n * n);
+  const [col, rel] = await Promise.all([picture(`assets/fiction/${name}.webp?v=20261225q`), picture(`assets/fiction/${name}-height.png?v=20261225q`)]), n = rel.width, H = new Float32Array(n * n);
   for (let i = 0; i < H.length; i++) H[i] = (rel.data[i * 4] * 16 + (rel.data[i * 4 + 1] >> 4)) / 4095;
   return {C: new Uint32Array(col.data.buffer), size: col.width, H, n};
 };

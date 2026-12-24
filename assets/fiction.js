@@ -1,7 +1,7 @@
 // The page for fiction publishers: one complete chapter whose underlined passages open into drawings.
 // A step may quote a line from further up the chapter, so a drawing can gather what the reader already knows.
-import * as draw from './fiction-scenes.js?v=20261225f';
-import {mount, calm} from './stage.js?v=20261225f';
+import * as draw from './fiction-scenes.js?v=20261225q';
+import {mount, calm} from './stage.js?v=20261225q';
 
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const STEP = 5600, REST = 3200;

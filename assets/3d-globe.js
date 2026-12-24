@@ -1,7 +1,7 @@
 // The Pequod's voyage on a 3D Earth: real coastlines, with colour and relief painted from the broad
 // pattern of deserts, forests, ice and mountain ranges.
-import {clamp, YELLOW} from './scenes.js?v=20261225f';
-import {gpu, NOISE, SCREEN, screenMesh, camera, mix, smooth, reel, FRAME} from './3d-tools.js?v=20261225f';
+import {clamp, YELLOW} from './scenes.js?v=20261225q';
+import {gpu, NOISE, SCREEN, screenMesh, camera, mix, smooth, reel, FRAME} from './3d-tools.js?v=20261225q';
 
 const D = Math.PI / 180, W = 2048, H = 1024;
 const sheet = (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h}), px = ([lo, la]) => [(lo + 180) / 360 * W, (90 - la) / 180 * H];

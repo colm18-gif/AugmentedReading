@@ -1,7 +1,7 @@
 // The thirteen sample chapters. In a passage, a phrase is [words, key, note]: pressing the words
 // moves the drawing to that key, and the note is shown beside them. Where a book has a 3D drawing,
 // `solid` holds the caption and description that go with it; the plain ones describe the flat form.
-import * as draw from './demo-scenes.js?v=20261225f';
+import * as draw from './demo-scenes.js?v=20261225q';
 
 export const books = [
   {id: 'planets', title: 'The Expanding Universe', make: draw.orrery,
