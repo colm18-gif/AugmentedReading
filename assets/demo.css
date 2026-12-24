@@ -1,0 +1,78 @@
+/* The demo: the shelf of books and the reading page. Loads after home.css. */
+[hidden]{display:none!important}
+.demo h1:focus{outline:none}
+#shelf{background:var(--sea);color:#fff;padding:clamp(32px,5.5vh,64px) var(--gutter) clamp(48px,7vh,88px);min-height:calc(100svh - 72px)}
+.shelf-head{display:grid;grid-template-columns:1.5fr 1fr;gap:16px 64px;align-items:end;margin-bottom:clamp(28px,4.5vh,52px)}
+.shelf-head h1{font-size:clamp(2.4rem,4.4vw,4rem);line-height:1.02;margin:0;color:#fff}
+.shelf-head p{margin:0;font-size:19px;line-height:1.5;color:#d3e6e0}
+.books{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:28px 22px}
+.book{position:relative;display:flex;flex-direction:column;aspect-ratio:2/3;background:var(--c);color:var(--t);text-decoration:none;border-radius:2px 5px 5px 2px;overflow:hidden;box-shadow:0 2px 3px #0004,0 16px 26px -10px #000a;transform-origin:50% 100%;transition:transform .3s cubic-bezier(.2,.8,.3,1),box-shadow .3s}
+.book img{display:block;width:100%;height:62%;object-fit:cover}
+.book span{flex:1;display:flex;align-items:center;padding:4px 12px 4px 18px;font:600 clamp(15px,1.32vw,18px)/1.15 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+.book b,.book i{font:inherit}.book i{white-space:nowrap}
+/* The crease beside the spine. */
+.book::after{content:'';position:absolute;inset:0 auto 0 0;width:14px;background:linear-gradient(90deg,#fff3,#0000 30%,#0004 70%,#fff2 85%,#0000)}
+.book:hover,.book:focus-visible{transform:translateY(-10px) rotate(-1.2deg);box-shadow:0 4px 6px #0004,0 30px 34px -14px #000c}
+.book:focus-visible{outline-color:var(--mark)}
+.shelf-note{display:flex;align-items:flex-end}
+.shelf-note p{margin:0;font-size:15px;line-height:1.45;color:#d3e6e0}
+.shelf-note a{color:#fff;font-weight:600;text-underline-offset:3px}
+
+#reader .chapter{padding:clamp(28px,5vh,56px) 0 clamp(40px,6vw,72px)}
+#reader h1{font-size:clamp(2.3rem,4.6vw,3.6rem);line-height:1.05;max-width:720px;margin:0 auto .5em;padding:0 24px}
+#reader .reader-top{font:600 17px/1.4 var(--sans);margin-bottom:clamp(20px,4vh,40px)}
+.reader-top a{color:var(--ink);text-underline-offset:4px}
+#reader .reader-source{font:italic 19px/1.4 var(--serif);color:var(--ink-muted);margin-top:-.6em}
+#reader mark{background-size:100% 5px}
+#reader mark:not(.open):hover{background-size:100% 45%}
+#reader mark.open{background:none;cursor:auto}
+#reader mark.open .phrase{cursor:pointer;background:linear-gradient(var(--mark),var(--mark)) 0 100%/100% 4px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.06em 0;transition:background-size .3s}
+#reader mark.open .phrase:hover{background-size:100% 40%}
+#reader mark.open .phrase.now{background-size:100% 100%}
+#reader #reader-note{font:600 17px/1.5 var(--sans);min-height:0;margin:0 auto}
+#reader-note:empty{display:none}
+#reader .stage canvas{height:clamp(330px,calc(100svh - 372px),720px)}
+.stage canvas.fixed{cursor:default;touch-action:auto}
+.dial{display:flex;align-items:center}
+.dial:empty{display:none}
+.stage .dial label{padding:0 14px 0 0;white-space:nowrap}
+.stage .dial input{margin:0;width:260px}
+.stage .tools{position:static;background:var(--sea);padding:8px max(24px,calc((100vw - 1100px)/2));flex-wrap:nowrap}
+.dial{margin-right:auto}
+.dial button[aria-pressed=true]{background:var(--mark)}
+.say{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:center;padding:18px max(24px,calc((100vw - 1100px)/2));background:var(--paper-deep);min-height:122px;transition:background .3s}
+.say.on{background:var(--mark)}
+#reader .say p{margin:0;padding:0;max-width:none}
+#reader .say-words{font:500 clamp(20px,2.1vw,28px)/1.25 var(--serif);letter-spacing:-.012em;text-wrap:balance}
+#reader .say-note{font:17px/1.45 var(--sans);margin-top:5px;color:var(--ink)}
+.say-steps{display:flex;align-items:center;gap:14px}
+.say-steps button{font:600 16px/1 var(--sans);color:var(--ink);background:none;border:0;box-shadow:inset 0 0 0 1.5px var(--ink);border-radius:4px;padding:14px 16px;cursor:pointer}
+.say-steps [data-on]{background:var(--sea);color:#fff;box-shadow:none}
+.say-steps button:hover{background:#fff;color:var(--ink)}
+.say-count{min-width:4.6em;text-align:center;font-size:16px;white-space:nowrap}
+.beside{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule)}
+.beside a{display:flex;align-items:center;gap:24px;padding:28px var(--gutter) 28px;color:var(--ink);text-decoration:none;font-size:16px}
+.beside a+a{justify-content:flex-end;text-align:right;border-left:1px solid var(--rule)}
+.beside a:first-child{padding-right:24px}.beside a+a{padding-left:24px}
+.beside b{display:block;font:500 clamp(18px,2vw,26px)/1.2 var(--serif)}
+.beside img{width:112px;height:auto;border-radius:3px;flex:none}
+.beside a:hover{background:var(--mark)}
+
+@media(max-width:1000px){.books{grid-template-columns:repeat(5,minmax(0,1fr))}.shelf-note{grid-column:span 2}}
+@media(max-width:760px){
+.shelf-head{grid-template-columns:minmax(0,1fr)}
+.books{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
+.book span{font-size:18px}
+.shelf-note{grid-column:auto}
+.say{grid-template-columns:minmax(0,1fr);min-height:218px;align-content:space-between;padding:16px 20px}
+.say-steps{justify-content:space-between}
+.beside a{flex-direction:column;align-items:flex-start;gap:12px;padding:22px 16px}
+.beside a+a{flex-direction:column-reverse;align-items:flex-end;justify-content:flex-end}
+.beside img{width:88px}
+}
+@media(max-width:600px){
+#reader .stage canvas{height:min(46svh,440px)}
+#reader .stage .tools{padding:10px 16px;justify-content:flex-start;flex-wrap:wrap}
+.dial{width:100%}
+.stage .dial input{flex:1;width:auto}
+}

@@ -2,14 +2,15 @@
 // Yellow always marks the thing the highlighted sentence is about.
 import {land, grid, mask, caffeine} from './scene-data.js';
 
-const TAU = Math.PI * 2;
-const YELLOW = '#f8ef3f';
-const SANS = '"Atkinson Hyperlegible Next", Arial, sans-serif';
-const SERIF = 'Literata, Georgia, serif';
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const sheet = (w, h) => Object.assign(document.createElement('canvas'), {width: Math.ceil(w), height: Math.ceil(h)});
+export const TAU = Math.PI * 2;
+export const YELLOW = '#f8ef3f';
+export const SANS = '"Atkinson Hyperlegible Next", Arial, sans-serif';
+export const SERIF = 'Literata, Georgia, serif';
+export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+export const sheet = (w, h) => Object.assign(document.createElement('canvas'), {width: Math.ceil(w), height: Math.ceil(h)});
 
-function label(c, text, x, y, {size = 15, color = '#fff', align = 'left', font = SANS, weight = 500} = {}) {
+export function label(c, text, x, y, {size = 15, color = '#fff', align = 'left', font = SANS, weight = 500} = {}) {
+  if (label.off) return;
   c.font = `${weight} ${size}px ${font}`;
   c.fillStyle = color;
   c.textAlign = align;
@@ -18,11 +19,11 @@ function label(c, text, x, y, {size = 15, color = '#fff', align = 'left', font =
 }
 
 /* A low over the North Atlantic: real coastline, illustrative winds. */
-export function storm(ctx) {
+export function storm(ctx, {track} = {}) {
   const coast = new Path2D(land), lines = new Path2D(grid);
   let w, h, k, ox, oy, base, wind, wc, cloud, parts = [];
   let low, target = null, narrow;
-  const peak = () => 118 * k * 2;
+  const peak = () => 118 * k * 2 * (track ? track.size : 1);
   // Pressure falls towards the centre; winds are strongest at `peak` and turn slightly inwards.
   function flow(x, y) {
     const dx = x - low.x, dy = y - low.y, r = Math.hypot(dx, dy) || 1, q = r / peak();
@@ -56,6 +57,7 @@ export function storm(ctx) {
       k = Math.max(w / 1050, h / 1000);
       // Keep Ireland inside the right half of the frame.
       ox = w * (narrow ? .74 : .72) - 147 * k; oy = h * .55 - 28 * k;
+      if (track) { ox = w * (narrow ? .66 : .6); oy = h * .62; }
       base = sheet(w * dpr, h * dpr);
       const b = base.getContext('2d');
       b.scale(dpr, dpr);
@@ -94,7 +96,7 @@ export function storm(ctx) {
     },
     frame(t, moving) {
       if (moving) {
-        const goal = target || {x: w * (narrow ? .4 : .42) + Math.sin(t * .11) * w * .035, y: h * .45 + Math.cos(t * .09) * h * .03};
+        const goal = track ? low : target || {x: w * (narrow ? .4 : .42) + Math.sin(t * .11) * w * .035, y: h * .45 + Math.cos(t * .09) * h * .03};
         low.x += (goal.x - low.x) * (target ? .1 : .01); low.y += (goal.y - low.y) * (target ? .1 : .01);
         this.step();
       }
@@ -103,14 +105,15 @@ export function storm(ctx) {
       ctx.save(); ctx.translate(low.x, low.y); ctx.rotate(-t * .05); ctx.drawImage(cloud, -R, -R, R * 2, R * 2); ctx.restore();
       ctx.drawImage(wind, 0, 0, w, h);
       // Isobars, packed tightest where the wind is strongest.
+      const centre = track ? Math.round(track.pressure) : 960, gap = track ? track.size * 9.8 : 8;
       [.42, .7, .92, 1.14, 1.42, 1.85, 2.5].forEach((q, i) => {
         const r = q * peak();
         ctx.beginPath(); ctx.ellipse(low.x + r * .05, low.y, r * 1.06, r * .95, -.4, 0, TAU);
         ctx.strokeStyle = 'rgba(255,255,255,.38)'; ctx.lineWidth = 1.1; ctx.stroke();
-        if (i % 2 === 0) {
+        if (i % 2 === 0 && r > 46) {
           const y = low.y + r * .97;
           ctx.fillStyle = 'rgba(9,56,64,.86)'; ctx.fillRect(low.x - 17, y - 9, 34, 18);
-          label(ctx, String(960 + i * 8), low.x, y, {size: 13, align: 'center', color: '#e3f3ee'});
+          label(ctx, String(Math.round(centre + i * gap)), low.x, y, {size: 13, align: 'center', color: '#e3f3ee'});
         }
       });
       label(ctx, 'L', low.x, low.y, {size: 34, weight: 700, font: SERIF, align: 'center'});
@@ -118,6 +121,8 @@ export function storm(ctx) {
       label(ctx, 'Ireland', ...at(144, 32), {size: narrow ? 13 : 15, align: 'center', weight: 600});
       if (h > 420) label(ctx, 'Iceland', ...at(-88, -378), {size: narrow ? 13 : 15, align: 'center', weight: 600});
     },
+    map: (x, y) => [ox + x * k, oy + y * k],
+    place(x, y) { target = null; low.x = x; low.y = y; },
     drag(x, y) { target = {x: clamp(x, 0, w), y: clamp(y, 0, h)}; },
     nudge(dx, dy) { this.drag((target || low).x + dx * 30, (target || low).y + dy * 30); }
   };
