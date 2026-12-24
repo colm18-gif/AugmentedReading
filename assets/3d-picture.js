@@ -1,7 +1,7 @@
 // A painting with depth. A small map beside each picture says how near every part is (red), how much
 // it moves in the wind (green) and how much light or mist it takes (blue).
-import {YELLOW, TAU, clamp} from './scenes.js?v=20261225d';
-import {gpu, NOISE, SCREEN, screenMesh, mix} from './3d-tools.js?v=20261225d';
+import {YELLOW, TAU, clamp} from './scenes.js?v=20261225f';
+import {gpu, NOISE, SCREEN, screenMesh, mix} from './3d-tools.js?v=20261225f';
 
 const PAINT = `varying vec2 uv;
 uniform sampler2D photo, map; uniform vec2 middle, span, look, spot, reach; uniform float time, dim, level, kind, edge;

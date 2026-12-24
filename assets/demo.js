@@ -1,7 +1,7 @@
 // The demo: a shelf of thirteen books. In each one the underlined passage opens a drawing beneath
 // it, and the words of the passage steer the drawing.
-import {books} from './demo-books.js?v=20261225d';
-import {mount, calm} from './stage.js?v=20261225d';
+import {books} from './demo-books.js?v=20261225f';
+import {mount, calm} from './stage.js?v=20261225f';
 
 const shelf = document.querySelector('#shelf'), reader = document.querySelector('#reader');
 const $ = (s, root = reader) => root.querySelector(s);

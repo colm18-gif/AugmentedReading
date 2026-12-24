@@ -69,7 +69,7 @@ export function camera(eye, target, fov, w, h, near, far, top = [0, 0, 1]) {
 // code, so names still land in the right places. tools/3d-frames.js makes them.
 export const FRAME = {w: 1280, h: 720, fov: 2 * Math.atan(Math.tan(17 * Math.PI / 180) * 720 / 430)};
 export function reel(ctx, dir, redraw) {
-  const got = {}, load = n => got[n] ||= Object.assign(new Image(), {onload: redraw, src: `assets/${dir}/${n}.webp?v=20261225d`}), ready = n => load(n).complete && got[n].naturalWidth > 0;
+  const got = {}, load = n => got[n] ||= Object.assign(new Image(), {onload: redraw, src: `assets/${dir}/${n}.webp?v=20261225f`}), ready = n => load(n).complete && got[n].naturalWidth > 0;
   let shown = null, old = null, since = 0, pan = [0, 0];
   // Shows picture `at` (a fraction falls between two) of the `count` in a set. Returns how to place a point on it.
   return (set, count, at, w, h, turn, t, moving) => {

@@ -1,7 +1,7 @@
 // Waterloo in 3D. Metres east and north of La Haye Sainte. The ground's height and the men are
 // exaggerated so the ridge and the troops can be read at a glance.
-import {clamp, YELLOW, label} from './scenes.js?v=20261225d';
-import {gpu, NOISE, SCREEN, screenMesh, camera, mix, reel, FRAME} from './3d-tools.js?v=20261225d';
+import {clamp, YELLOW, label} from './scenes.js?v=20261225f';
+import {gpu, NOISE, SCREEN, screenMesh, camera, mix, reel, FRAME} from './3d-tools.js?v=20261225f';
 
 const SPAN = 4200, D = Math.PI / 180;
 const ridge = x => 270 + (x > 2000 ? 540 + (x - 2000) * .08 : x * .27) - Math.max(0, -x - 500) * .12;

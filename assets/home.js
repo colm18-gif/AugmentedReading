@@ -1,7 +1,7 @@
 // Homepage: runs the drawings and opens them inside the chapter.
-import * as scenes from './scenes.js?v=20261225d';
-import {vault} from './abbey.js?v=20261225d';
-import {mount, calm} from './stage.js?v=20261225d';
+import * as scenes from './scenes.js?v=20261225f';
+import {vault} from './abbey.js?v=20261225f';
+import {mount, calm} from './stage.js?v=20261225f';
 
 document.querySelectorAll('[data-scene]').forEach(box => {
   const slider = box.querySelector('input[type=range]');
