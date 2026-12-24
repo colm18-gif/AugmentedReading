@@ -63,6 +63,6 @@ export function mount(box, make, {onFrame, onTouch} = {}) {
   }
   return {
     scene, touched, redraw: () => draw(false), isPaused: () => paused,
-    stop() { ends.abort(); sizer.disconnect(); watcher.disconnect(); cancelAnimationFrame(raf); seen = false; }
+    stop() { scene.end?.(); ends.abort(); sizer.disconnect(); watcher.disconnect(); cancelAnimationFrame(raf); seen = false; }
   };
 }

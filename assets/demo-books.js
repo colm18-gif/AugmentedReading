@@ -1,6 +1,7 @@
 // The thirteen sample chapters. In a passage, a phrase is [words, key, note]: pressing the words
-// moves the drawing to that key, and the note is shown beside them.
-import * as draw from './demo-scenes.js?v=20261224e';
+// moves the drawing to that key, and the note is shown beside them. Where a book has a 3D drawing,
+// `solid` holds the caption and description that go with it; the plain ones describe the flat form.
+import * as draw from './demo-scenes.js?v=20261225d';
 
 export const books = [
   {id: 'planets', title: 'The Expanding Universe', make: draw.orrery,
@@ -31,14 +32,14 @@ export const books = [
     before: 'The French came in great columns, their eagles glinting above the smoke that drifted from the first exchange of artillery.',
     passage: ['Wellington had placed ', ['his infantry', 'infantry', 'In red, on the far slope, where the French gunners could not see them.'], ' behind ', ['the ridge at Mont-Saint-Jean,', 'ridge', 'Barely a rise in the ground, and enough to hide an army.'], ' shielded from the French artillery. ', ['The Dutch-Belgians held the left flank near Papelotte,', 'left', 'Wellington faced south, so his left is on the right of the map.'], ' while ', ['the Guards anchored the right near Hougoumont.', 'right', 'A walled farm in front of the line, held all day.'], ' ', ['D’Erlon’s corps advanced from the south across the valley,', 'advance', 'Four divisions, just east of the Brussels road.'], ' aiming ', ['to break the Allied centre and split the army in two.', 'split', 'Follow the arrows: they meet the ridge beside the crossroads.']],
     after: 'The ridge shook as the guns opened together, and the air filled with smoke.',
-    caption: 'Waterloo, 18 June 1815, north at the top. The farms are in their true positions; the roads, slopes and blocks of troops are simplified.',
-    alt: 'A relief map of the battlefield at Waterloo with red Allied units behind a ridge and blue French columns advancing north across the valley.'},
+    caption: 'Waterloo, 18 June 1815. The farms are in their true positions. The slopes are steepened, the men enlarged and the lines simplified so you can read the ground. Drag to look around.',
+    alt: 'The battlefield at Waterloo in three dimensions. Red Allied infantry stand hidden behind a ridge while blue French columns cross the valley toward it.'},
   {id: 'voyage', title: 'The Albatross', source: 'After Moby-Dick', make: draw.voyage,
     before: 'The Pequod had now been sailing some weeks out of Nantucket, and had crossed the Line in the Atlantic.',
     passage: ['They had rounded ', ['the Cape of Good Hope', 'cape', 'The southern corner of Africa, thousands of miles from where they started.'], ' in heavy weather, crossed ', ['the Indian Ocean', 'indian', 'Weeks of open water with hardly an island to break it.'], ' in calms and squalls alike, passed through ', ['the Straits of Sunda between Java and Sumatra,', 'sunda', 'A gap about fifteen miles wide between two huge islands.'], ' and entered ', ['the vast Pacific.', 'pacific', 'Out past the Philippines, with nothing ahead but sea.'], ' Now they hunted north-east toward Japan, where the great sperm whales ran in their thousands along ', ['the Japan Ground.', 'japan', 'Whalers’ name for the waters east of Japan.']],
     after: 'Ahab stood at the taffrail, staring north into the emptiness.',
-    caption: 'Real coastlines, with a route plotted from the places the passage names. The line between them is an interpretation. Drag to turn the globe.',
-    alt: 'A turning globe with a small sailing ship following a yellow route from Nantucket around Africa to the sea east of Japan.'},
+    caption: 'Real coastlines, with a route plotted from the places the passage names. The line between them is an interpretation, the clouds are imagined and the ship is not to scale. Drag to look around.',
+    alt: 'The Earth from space, with a three-masted ship following a yellow route from Nantucket around Africa to the sea east of Japan.'},
   {id: 'storm', title: 'The Low', make: draw.weather,
     before: 'The first warning was a small kink in the lines of the evening chart, the kind a tired forecaster might have smoothed away.',
     passage: [['The low formed on Tuesday evening, midway between Iceland and the Azores,', 'birth', 'It starts small and shallow: 992 hectopascals at the centre.'], ' where a tongue of warm air had pushed north. ', ['Cold air swept in behind it,', 'cold', 'The blue line with teeth is the cold front, swinging round the centre.'], ' and ', ['the pressure at its centre began to fall. It ran north-east, deepening hour by hour.', 'deepen', 'Lower pressure pulls the lines closer together, and the wind rises.'], ' By Thursday evening it lay ', ['off the north-west coast of Scotland.', 'scotland', 'Forty-eight hours on, down to 956 hectopascals.']],
@@ -68,17 +69,23 @@ export const books = [
     passage: ['The dark surface of the upland was in its ', ['winter garb of subdued purple,', 'heather', 'The colour that holds the whole hillside together.'], ' heightened by ', ['the fresh green of the young fern shoots below,', 'fern', 'Close at your feet, against the purple.'], ' and the whole was crowned by ', ['a sky of extraordinary deep blue.', 'sky', 'It fills nearly half the view.'], ' Far below, ', ['the valley gleamed white with frost,', 'frost', 'The cold air settles in the low ground.'], ' and a thin mist of pale gold hung over ', ['the village spire in the hollow.', 'spire', 'Easy to miss, even in the picture.']],
     after: 'A dog was racing after a rabbit across the open ground.',
     caption: 'An illustration prepared in advance from the passage.',
-    alt: 'Illustration of a purple moor above a frosty valley with a village spire.'},
+    alt: 'Illustration of a purple moor above a frosty valley with a village spire.',
+    solid: {caption: 'An illustration prepared in advance from the passage, given depth and movement. Drag to look around, or thicken the mist until the spire goes.',
+      alt: 'A purple moor stirring in the wind above a frosty valley, with mist drifting round a village spire.'}},
   {id: 'forum', title: 'The Roman Forum', make: draw.forum, still: true,
     before: 'At the centre of Roman civic life stood the Forum Romanum, open to the sky and bounded on every side by monuments.',
     passage: [['The Rostra, the great speaker’s platform,', 'rostra', 'Named for the ships’ prows that decorated it.'], ' faced the open space of the Forum proper. To the north-east stood ', ['the Curia, the Senate house.', 'curia', 'Tall, plain and severe.'], ' Along the Sacred Way ran ', ['the Temple of Saturn on the west', 'saturn', 'The state treasury was kept here.'], ' and ', ['the Temple of Vesta on the east, where the Vestal Virgins tended the eternal flame.', 'vesta', 'The small round one.'], ' ', ['The Arch of Titus marked the eastern entrance,', 'arch', 'In the distance, where the road climbs out of the Forum.'], ' rising above the throngs below.'],
     after: 'On any given day this space was alive with lawyers, merchants, politicians and idlers.',
     caption: 'An illustration prepared in advance from the passage. It is an artist’s impression, not an archaeological reconstruction.',
-    alt: 'Illustration of the Roman Forum with temples, the Senate house, a speaker’s platform and an arch in the distance.'},
+    alt: 'Illustration of the Roman Forum with temples, the Senate house, a speaker’s platform and an arch in the distance.',
+    solid: {caption: 'An illustration prepared in advance from the passage, given depth and movement. It is an artist’s impression, not an archaeological reconstruction. Drag to look around.',
+      alt: 'The Roman Forum with temples, the Senate house and a speaker’s platform. Cloud shadows cross the city and smoke rises from the round Temple of Vesta.'}},
   {id: 'ball', title: 'The Ball', source: 'After War and Peace', make: draw.ball, still: true,
     before: 'Natasha entered the ballroom on her father’s arm, and the assembled guests turned toward the door.',
     passage: ['She wore ', ['a white tulle dress over a pink satin slip,', 'dress', 'The pink shows through wherever the tulle is thin.'], ' ', ['white satin slippers,', 'slippers', 'Just visible beneath the hem.'], ' and ', ['white gloves.', 'gloves', 'Drawn up past the elbow.'], ' Her dark hair was dressed high, with ', ['a string of pearls at her throat.', 'pearls', 'Her only jewellery in the passage.'], ' ', ['The low-cut bodice was edged with lace,', 'lace', 'A narrow band along the neckline.'], ' and the full skirt swept the polished floor as she curtsied. ', ['Her eyes were bright with excitement and something close to fear.', 'eyes', 'The last thing the passage tells you, and the first you look for.']],
     after: 'Then the music began, and for a moment nobody moved.',
     caption: 'An illustration prepared in advance from the passage.',
-    alt: 'Illustration of a young woman in a white ball gown curtsying in a candlelit ballroom.'}
+    alt: 'Illustration of a young woman in a white ball gown curtsying in a candlelit ballroom.',
+    solid: {caption: 'An illustration prepared in advance from the passage, given depth and movement. Drag to look around, or dim the candles.',
+      alt: 'A young woman in a white ball gown curtsies in a ballroom lit by flickering candles.'}}
 ];
