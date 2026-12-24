@@ -1,6 +1,6 @@
 // The five homepage drawings. Each factory takes a canvas and returns {size, frame, drag?, ...}.
 // Yellow always marks the thing the highlighted sentence is about.
-import {land, grid, mask, caffeine} from './scene-data.js';
+import {land, grid, mask, caffeine} from './scene-data.js?v=20261224b';
 
 export const TAU = Math.PI * 2;
 export const YELLOW = '#f8ef3f';
