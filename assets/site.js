@@ -22,30 +22,3 @@ if (menu && links) {
     }
   });
 }
-const toggle = document.querySelector('#preview-toggle');
-const figure = document.querySelector('#inline-visual');
-if (toggle && figure) {
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => {
-    figure.hidden = !figure.hidden;
-    toggle.setAttribute('aria-expanded', String(!figure.hidden));
-    toggle.textContent = figure.hidden ? 'Show visual ↗' : 'Hide visual';
-  });
-}
-const motionToggle = document.querySelector('#motion-toggle');
-const orbit = document.querySelector('.orbit-motion');
-if (motionToggle && orbit) {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const syncMotion = () => {
-    motionToggle.hidden = reducedMotion.matches;
-    orbit.style.animationPlayState = reducedMotion.matches || motionToggle.getAttribute('aria-pressed') === 'true' ? 'paused' : 'running';
-  };
-  syncMotion();
-  reducedMotion.addEventListener('change', syncMotion);
-  motionToggle.addEventListener('click', () => {
-    const paused = motionToggle.getAttribute('aria-pressed') !== 'true';
-    orbit.style.animationPlayState = paused ? 'paused' : 'running';
-    motionToggle.setAttribute('aria-pressed', String(paused));
-    motionToggle.textContent = paused ? 'Resume motion' : 'Pause motion';
-  });
-}
