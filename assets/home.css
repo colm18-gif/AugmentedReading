@@ -1,4 +1,4 @@
-/* Homepage only. Shared rules are in redesign.css. */
+/* The homepage, and the drawings and buttons the demo shares with it. Site-wide rules are in redesign.css. */
 .home h2{margin:0}
 canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
 canvas:active{cursor:grabbing}
