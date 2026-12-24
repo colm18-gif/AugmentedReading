@@ -1,7 +1,11 @@
 // The demo's thirteen visuals. Same contract as scenes.js, plus focus(key): the part of the
 // passage the reader is on. Yellow marks that part.
-import {TAU, YELLOW, SANS, SERIF, clamp, sheet, label, storm as map} from './scenes.js?v=20261224e';
-import {world} from './world-data.js?v=20261224e';
+import {TAU, YELLOW, SANS, SERIF, clamp, sheet, label, storm as map} from './scenes.js?v=20261225d';
+import {world} from './world-data.js?v=20261225d';
+import {either} from './3d-tools.js?v=20261225d';
+import {field} from './3d-field.js?v=20261225d';
+import {globe} from './3d-globe.js?v=20261225d';
+import {painting} from './3d-picture.js?v=20261225d';
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const ease = k => k * k * (3 - 2 * k);
@@ -296,64 +300,11 @@ export function cascade(ctx) {
 }
 
 /* 5. Waterloo, north at the top. Farm positions are true; relief and formations are simplified. */
-export function waterloo(ctx) {
-  // Metres east and north of La Haye Sainte.
-  const place = {'La Haye Sainte': [0, 0], Hougoumont: [-1206, -790], Papelotte: [1270, 480], 'La Belle Alliance': [190, -1080], Plancenoit: [1250, -1810]};
-  const ridge = x => 270 + (x > 2000 ? 540 + (x - 2000) * .08 : x * .27) - Math.max(0, -x - 500) * .12, south = x => -1050 + x * .1;
-  const height = (x, y) => Math.exp(-(((y - ridge(x)) / 260) ** 2)) + .85 * Math.exp(-(((y - south(x)) / 330) ** 2)) + .16 * Math.sin(x / 390 + 1) * Math.cos(y / 330) + .05 * Math.sin(x / 130) * Math.sin(y / 140);
-  let w, h, k, cx, cy, base, key = null, narrow;
-  const at = (x, y) => [cx + x * k, cy - y * k];
-  return {
-    size(W, H, dpr) {
-      w = W; h = H; narrow = w < 560; k = narrow ? w / 3150 : Math.max(w / 6400, h / 2560); cx = w * (narrow ? .47 : .44); cy = h * .42;
-      const q = 2, gw = Math.ceil(w / q), gh = Math.ceil(h / q), im = sheet(gw, gh), ic = im.getContext('2d'), d = ic.createImageData(gw, gh);
-      for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
-        const x = (i * q - cx) / k, y = (cy - j * q) / k, z = height(x, y), nx = height(x + 24, y) - z, ny = height(x, y + 24) - z;
-        const l = clamp(.62 - nx * 3.2 + ny * -3.6 + (z - .4) * .16, .2, 1.05), field = Math.sin(Math.floor(x / 330 + Math.sin(y / 500)) * 12.9 + Math.floor(y / 260) * 78.2) * 43758.5, f = field - Math.floor(field), o = 4 * (j * gw + i);
-        const c = f < .34 ? [214, 178, 92] : f < .67 ? [172, 172, 92] : [193, 160, 84], edge = (z * 9 % 1) < .07 ? .88 : 1;
-        for (let n = 0; n < 3; n++) d.data[o + n] = c[n] * l * edge; d.data[o + 3] = 255;
-      }
-      ic.putImageData(d, 0, 0); base = sheet(w * dpr, h * dpr); const b = base.getContext('2d'); b.scale(dpr, dpr); b.imageSmoothingQuality = 'high'; b.drawImage(im, 0, 0, gw * q, gh * q);
-      const road = (pts, wd) => { b.lineCap = b.lineJoin = 'round'; for (const [c, e] of [['#7b6236', 3], ['#f0dfb4', 0]]) { b.strokeStyle = c; b.lineWidth = wd + e; line(b, pts.map(p => at(...p))); b.stroke(); } };
-      road(Array.from({length: 41}, (_, i) => -5000 + i * 250).map(x => [x, ridge(x) - 8]), 3); road([[-60, 2400], [-40, 1500], [0, 262], [10, 0], [190, -1080], [320, -3200]], 6);
-      const rnd = seeded(5), wood = (x, y, n, s) => { for (let i = 0; i < n; i++) { const [px, py] = at(x + (rnd() - .5) * s, y + (rnd() - .5) * s); b.fillStyle = 'rgba(40,48,18,.4)'; disc(b, px + 3, py + 3, 7); b.fill(); b.fillStyle = rnd() > .5 ? '#4f6b31' : '#64803c'; disc(b, px, py, 6.5); b.fill(); b.fillStyle = 'rgba(214,226,140,.35)'; disc(b, px - 2, py - 2, 2.6); b.fill(); } };
-      wood(-1180, -1100, 46, 430); wood(1550, 420, 26, 420); wood(1700, -1500, 30, 520); wood(-1900, 900, 30, 600);
-      const farm = (x, y, n) => { const [px, py] = at(x, y); for (let i = 0; i < n; i++) { const a = i / n * TAU, qx = px + Math.cos(a) * 11, qy = py + Math.sin(a) * 9; b.fillStyle = 'rgba(50,30,10,.4)'; b.fillRect(qx - 4, qy - 2, 12, 9); b.fillStyle = '#b5482c'; b.fillRect(qx - 6, qy - 5, 12, 5); b.fillStyle = '#8f3520'; b.fillRect(qx - 6, qy, 12, 4); } };
-      farm(0, 0, 4); farm(-1206, -790, 6); farm(1270, 480, 4); farm(190, -1080, 3); farm(1250, -1810, 8);
-    },
-    focus(q) { key = q; },
-    frame(t) {
-      ctx.drawImage(base, 0, 0, w, h);
-      const cyc = t % 16, go = key === 'advance' || key === 'split' ? ease(clamp((t % 7) / 5, 0, 1)) : ease(clamp((cyc - 3) / 8, 0, 1)), sm = narrow ? 12 : 14;
-      if (key === 'ridge') { ctx.strokeStyle = YELLOW; ctx.lineWidth = 12; ctx.globalAlpha = .75; ctx.lineCap = 'round'; line(ctx, Array.from({length: 40}, (_, i) => -1500 + i * 80).map(x => at(x, ridge(x)))); ctx.stroke(); ctx.globalAlpha = 1; }
-      const bw = Math.max(15, 190 * k), bh = Math.max(7, 74 * k);
-      const unit = (x, y, a, col, hot) => { const p = at(x, y); ctx.save(); ctx.translate(...p); ctx.rotate(-a); ctx.fillStyle = 'rgba(30,20,8,.45)'; ctx.fillRect(-bw / 2 + 3, -bh / 2 + 4, bw, bh); ctx.fillStyle = col; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(-bw / 2, -bh / 2, bw, bh * .3); ctx.strokeStyle = hot ? YELLOW : 'rgba(20,10,4,.7)'; ctx.lineWidth = hot ? 3.5 : 1.2; ctx.strokeRect(-bw / 2, -bh / 2, bw, bh); ctx.restore(); };
-      const red = '#b3202c', blue = '#23459b', orange = '#d9731a';
-      for (let i = 0; i < 9; i++) { const x = -820 + i * 215; unit(x, ridge(x) + 190, .25, red, key === 'infantry'); }
-      for (let i = 0; i < 3; i++) unit(-1200 + (i - 1) * 215, -470 + i * 45, .2, red, key === 'right');
-      for (let i = 0; i < 3; i++) unit(1130 + i * 215, 680 + i * 62, .27, orange, key === 'left');
-      for (let i = 0; i < 6; i++) unit(-1500 + i * 230, -1330 + i * 26, .1, blue);
-      for (let i = 0; i < 4; i++) unit(-120 + i * 210, -1680, .05, blue);
-      // D'Erlon's four divisions, east of the Brussels road.
-      const starts = [[330, -830], [610, -790], [890, -750], [1170, -700]], ends = [[190, 205], [430, 270], [690, 340], [960, 330]], hot = key === 'advance' || key === 'split';
-      starts.forEach((s, i) => {
-        const e = ends[i], a = at(...s), b = at(...e); ctx.setLineDash([9, 7]); ctx.strokeStyle = hot ? YELLOW : 'rgba(35,69,155,.85)'; ctx.lineWidth = hot ? 4 : 2.6; line(ctx, [a, b]); ctx.stroke(); ctx.setLineDash([]);
-        const an = Math.atan2(b[1] - a[1], b[0] - a[0]); ctx.fillStyle = hot ? YELLOW : blue; ctx.beginPath(); for (const [r, q] of [[13, 0], [9, 2.4], [9, -2.4]]) ctx.lineTo(b[0] + Math.cos(an + q) * r, b[1] + Math.sin(an + q) * r); ctx.fill();
-        for (let n = 0; n < 3; n++) unit(lerp(s[0], e[0], go * .84), lerp(s[1], e[1], go * .84) - n * 85, 0, blue, hot);
-      });
-      // Smoke from the guns on both ridges.
-      for (let i = 0; i < 22; i++) { const q = (t * .22 + i * .37) % 1, fr = i % 2, x = fr ? 150 + i * 52 : -700 + i * 80, y = fr ? -640 : ridge(x) + 40, p = at(x + q * 130, y + q * 60); ctx.fillStyle = `rgba(250,244,230,${.5 * (1 - q)})`; disc(ctx, ...p, 6 + q * 26); ctx.fill(); }
-      for (const n in place) { const p = at(...place[n]); tag(ctx, n, Math.max(p[0], 52), p[1] + (n === 'Papelotte' ? 26 : 25), {size: sm, on: (key === 'right' && n === 'Hougoumont') || (key === 'left' && n === 'Papelotte')}); }
-      tag(ctx, narrow ? 'Wellington' : 'Wellington’s infantry', ...at(-60, narrow ? 830 : 660), {size: sm + 1, on: key === 'infantry'}); tag(ctx, 'D’Erlon’s corps', ...at(narrow ? 1000 : 900, narrow ? -1400 : -1190), {size: sm + 1, on: hot});
-      if (key === 'ridge') tag(ctx, 'The ridge at Mont-Saint-Jean', ...at(-60, 830 + (narrow ? 260 : 60)), {on: true, size: sm + 1});
-      label(ctx, 'N', w - 30, 26, {size: 17, weight: 700, align: 'center', color: '#2b1c08'}); ctx.fillStyle = '#2b1c08'; ctx.beginPath(); ctx.moveTo(w - 30, 38); ctx.lineTo(w - 37, 62); ctx.lineTo(w - 30, 57); ctx.lineTo(w - 23, 62); ctx.fill();
-      const km = 1000 * k; ctx.fillRect(18, h - 22, km, 4); label(ctx, '1 km', 18, h - 35, {size: 13, color: '#2b1c08', weight: 700});
-    }
-  };
-}
+export const waterloo = either(field(tag, true), field(tag, false));
 
 /* 6. The Pequod's passage on a turning globe. */
-export function voyage(ctx) {
+// The route, shared by the 3D globe and the flat one.
+export const passage = (() => {
   const wp = [[-70, 41], [-45, 30], [-28, 0], [-26, -25], [-5, -36], [18.5, -36.5], [45, -37], [80, -30], [102, -9], [105.6, -6], [107.6, -3.6], [107.6, 1], [112, 10], [121, 21], [135, 25], [150, 31]];
   const stops = {nantucket: 0, cape: 5, indian: 7, sunda: 9, pacific: 14, japan: 15}, names = {nantucket: 'Nantucket', cape: 'Cape of Good Hope', indian: 'Indian Ocean', sunda: 'Straits of Sunda', pacific: 'Pacific', japan: 'Japan Ground'};
   const D = Math.PI / 180, vec = ([lo, la]) => [Math.cos(la * D) * Math.cos(lo * D), Math.cos(la * D) * Math.sin(lo * D), Math.sin(la * D)];
@@ -366,52 +317,9 @@ export function voyage(ctx) {
   // Round off the corners, except at the named places and through the narrow strait.
   const fixed = i => mark.includes(i) && Object.values(stops).includes(mark.indexOf(i)) || (i > mark[8] && i < mark[12]);
   for (let n = 0; n < 40; n++) for (let i = 1; i < track.length - 1; i++) if (!fixed(i)) { const v = track[i].map((q, j) => (track[i - 1][j] + 2 * q + track[i + 1][j]) / 4), l = Math.hypot(...v); track[i] = v.map(q => q / l); }
-  const land = world.map(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(vec([r[i], r[i + 1]])); return o; });
-  let w, h, key = null, pos = 0, target = null, hold = null, eye = [-60, 25], spin = [0, 0], R;
-  return {
-    size(W, H) { w = W; h = H; R = Math.min(w * .46, h * .455); },
-    focus(k) { key = k; target = k ? mark[stops[k]] : null; hold = null; spin = [0, 0]; },
-    settle() { if (target !== null) { pos = target; const s = track[pos]; eye = [Math.atan2(s[1], s[0]) / D, Math.asin(s[2]) / D * .7]; } },
-    control: {label: 'Voyage', min: 0, max: 1000, get: () => pos / (track.length - 1) * 1000, set: v => { hold = v / 1000 * (track.length - 1); key = null; }},
-    drag(x, y, dx, dy) { spin[0] -= dx * .3; spin[1] = clamp(spin[1] + dy * .3, -70, 70); },
-    nudge(dx, dy) { spin[0] += dx * 6; spin[1] = clamp(spin[1] - dy * 6, -70, 70); },
-    frame(t, moving) {
-      const end = track.length - 1;
-      if (hold !== null) pos = hold; else if (moving) pos = target !== null ? pos + clamp(target - pos, -2.4, 2.4) * (Math.abs(target - pos) < 6 ? .12 : 1) : pos >= end ? 0 : pos + .34;
-      const ship = track[Math.round(clamp(pos, 0, end))], lo = Math.atan2(ship[1], ship[0]) / D, la = Math.asin(ship[2]) / D;
-      const f = hold !== null ? .3 : .05; eye[0] += ((lo - eye[0] + 540) % 360 - 180) * f; eye[1] += (la * .7 - eye[1]) * f;
-      const L = (eye[0] + spin[0]) * D, B = clamp(eye[1] + spin[1], -80, 80) * D, cl = Math.cos(L), sl = Math.sin(L), cb = Math.cos(B), sb = Math.sin(B), cx = w / 2, cy = h / 2;
-      const see = v => { const x = -v[0] * sl + v[1] * cl, q = v[0] * cl + v[1] * sl; return [x, v[2] * cb - q * sb, q * cb + v[2] * sb]; };
-      ctx.fillStyle = '#f6c667'; ctx.fillRect(0, 0, w, h);
-      const halo = ctx.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.9); halo.addColorStop(0, '#ffe3a1'); halo.addColorStop(1, 'rgba(246,198,103,0)'); ctx.fillStyle = halo; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = 'rgba(122,62,14,.22)'; ctx.beginPath(); ctx.ellipse(cx, cy + R * 1.04, R * .62, R * .05, 0, 0, TAU); ctx.fill();
-      const sea = ctx.createRadialGradient(cx - R * .4, cy - R * .45, R * .1, cx, cy, R); sea.addColorStop(0, '#2f8fa6'); sea.addColorStop(.7, '#12566f'); sea.addColorStop(1, '#093a50'); ctx.fillStyle = sea; disc(ctx, cx, cy, R); ctx.fill();
-      ctx.save(); disc(ctx, cx, cy, R); ctx.clip();
-      ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = 1;
-      const arc = (fn, n) => { let pen = false; ctx.beginPath(); for (let i = 0; i <= n; i++) { const p = see(vec(fn(i / n))); if (p[2] > 0) { pen ? ctx.lineTo(cx + p[0] * R, cy - p[1] * R) : ctx.moveTo(cx + p[0] * R, cy - p[1] * R); pen = true; } else pen = false; } ctx.stroke(); };
-      for (let i = -180; i < 180; i += 20) arc(k => [i, -80 + k * 160], 32); for (let i = -60; i <= 60; i += 20) arc(k => [-180 + k * 360, i], 72);
-      ctx.fillStyle = '#e9c987'; ctx.strokeStyle = '#8a5a22'; ctx.lineWidth = 1;
-      for (const r of land) {
-        let any = false; ctx.beginPath();
-        for (const v of r) { const p = see(v); if (p[2] > 0) { any = true; ctx.lineTo(cx + p[0] * R, cy - p[1] * R); } else { const q = Math.hypot(p[0], p[1]) || 1; ctx.lineTo(cx + p[0] / q * R * 1.01, cy - p[1] / q * R * 1.01); } }
-        if (any) { ctx.closePath(); ctx.fill(); ctx.stroke(); }
-      }
-      const shade = ctx.createRadialGradient(cx - R * .35, cy - R * .4, R * .3, cx, cy, R); shade.addColorStop(0, 'rgba(3,22,34,0)'); shade.addColorStop(1, 'rgba(3,22,34,.5)'); ctx.fillStyle = shade; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-      const trace = (to, style, width, dash) => { ctx.setLineDash(dash); ctx.strokeStyle = style; ctx.lineWidth = width; let pen = false; ctx.beginPath(); for (let i = 0; i <= to; i++) { const p = see(track[i]); if (p[2] > 0) { pen ? ctx.lineTo(cx + p[0] * R, cy - p[1] * R) : ctx.moveTo(cx + p[0] * R, cy - p[1] * R); pen = true; } else pen = false; } ctx.stroke(); ctx.setLineDash([]); };
-      trace(end, 'rgba(255,255,255,.55)', 1.6, [3, 6]); trace(Math.round(pos), YELLOW, 4, []);
-      ctx.restore();
-      for (const s in stops) { const p = see(track[mark[stops[s]]]); if (p[2] < .12) continue; const x = cx + p[0] * R, y = cy - p[1] * R; ctx.fillStyle = key === s ? YELLOW : '#fff'; disc(ctx, x, y, 5); ctx.fill(); ctx.strokeStyle = '#093a50'; ctx.lineWidth = 2; ctx.stroke(); tag(ctx, names[s], x, y + (key === s ? 34 : s === 'sunda' || s === 'pacific' ? 24 : -22), {on: key === s, size: w < 560 ? 12 : 14}); }
-      const p = see(ship);
-      if (p[2] > 0) {
-        // A small three-master.
-        ctx.save(); ctx.translate(cx + p[0] * R, cy - p[1] * R); const z = clamp(R / 250, .7, 1.3); ctx.scale(z, z); ctx.rotate(Math.sin(t * 2) * .06);
-        ctx.fillStyle = '#2a1408'; ctx.beginPath(); ctx.moveTo(-19, -3); ctx.lineTo(23, -5); ctx.quadraticCurveTo(15, 7, 9, 7); ctx.lineTo(-14, 7); ctx.fill();
-        ctx.strokeStyle = '#2a1408'; ctx.lineWidth = 1.6; for (const m of [-11, 1, 12]) { line(ctx, [[m, -3], [m, -31]]); ctx.stroke(); ctx.fillStyle = '#fff8e6'; for (const [a, b, c] of [[-29, -21, 5], [-19, -8, 7]]) { ctx.beginPath(); ctx.moveTo(m - c + 1, a); ctx.lineTo(m + c, a); ctx.quadraticCurveTo(m + c + 4, (a + b) / 2, m + c, b); ctx.lineTo(m - c, b); ctx.quadraticCurveTo(m - c + 4, (a + b) / 2, m - c + 1, a); ctx.fill(); } }
-        ctx.restore();
-      }
-    }
-  };
-}
+  return {track, mark, stops, names};
+})();
+export const voyage = either(globe(world, passage, tag, true), globe(world, passage, tag, false));
 
 /* 7. A low born between Iceland and the Azores, deepening towards Scotland. */
 export function weather(ctx) {
@@ -604,26 +512,23 @@ export function mole(ctx) {
 
 /* 11 to 13. A prepared illustration; each phrase travels to its own part of the picture. */
 function picture(src, parts, rest) {
-  const img = new Image(); img.src = src;
+  const img = new Image();
   return ctx => {
-    let w, h, key = null, v = null, dim = 0;
-    const soft = sheet(24, 14);
+    img.src ||= src;
+    let w, h, key = null, v = null, dim = 0, amount = rest.level;
     const s = {
       size(W, H) { w = W; h = H; v = null; },
       focus(k) { key = k; },
+      control: rest.control && {label: rest.control, min: 0, max: 100, get: () => amount * 100, set: q => { amount = q / 100; }},
       frame(t, moving) {
         ctx.fillStyle = rest.ground; ctx.fillRect(0, 0, w, h);
         if (!img.naturalWidth) return;
-        if (rest.whole) {
-          // Fill the sides with a soft, darkened copy of the picture.
-          const sc = soft.getContext('2d'); if (!soft.ready) { sc.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight * .2, 0, 0, 24, 14); sc.fillStyle = 'rgba(30,12,4,.5)'; sc.fillRect(0, 0, 24, 14); soft.ready = true; }
-          ctx.imageSmoothingQuality = 'high'; ctx.drawImage(soft, 0, 0, w, h);
-        }
-        const iw = img.naturalWidth, ih = img.naturalHeight, cover = rest.whole && w > h ? h / ih : Math.max(w / iw, h / ih), part = parts[key];
-        const z = part ? cover * Math.min(part[2], rest.max || 9) : cover * (1 + (rest.whole && w > h ? 0 : .035 + .03 * Math.sin(t * .12))), aim = part ? [part[0], part[1], z] : [.5 + Math.sin(t * .09) * .01, rest.y ?? .5, z];
+        const iw = img.naturalWidth, ih = img.naturalHeight, cover = Math.max(w / iw, h / ih), part = parts[key];
+        const z = part ? cover * Math.min(part[2], rest.max || 9) : cover * (1.035 + .03 * Math.sin(t * .12)), aim = part ? [part[0], part[1], z] : [.5 + Math.sin(t * .09) * .01, rest.y ?? .5, z];
         if (!v) v = aim.slice(); const k = moving ? .045 : 1; v = v.map((q, i) => q + (aim[i] - q) * k); dim += ((part ? 1 : 0) - dim) * k;
         const dw = iw * v[2], dh = ih * v[2]; let x = w / 2 - v[0] * dw, y = h / 2 - v[1] * dh; x = dw < w ? (w - dw) / 2 : clamp(x, w - dw, 0); y = dh < h ? (h - dh) / 2 : clamp(y, h - dh, 0);
         ctx.drawImage(img, x, y, dw, dh);
+        rest.live?.(ctx, t, (u, q) => [x + u * dw, y + q * dh], dw, dh, amount);
         if (part && dim > .02) {
           const cx = x + part[0] * dw, cy = y + part[1] * dh, rx = part[3] * dw, ry = part[4] * dh;
           ctx.fillStyle = `rgba(6,16,18,${.5 * dim})`; ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU, true); ctx.fill('evenodd');
@@ -636,13 +541,33 @@ function picture(src, parts, rest) {
     return s;
   };
 }
+// Each illustration has two forms: the painting with depth, and the flat one for when 3D graphics are off.
+const pair = (name, parts, look) => either(painting(`assets/demo-${name}.jpg`, `assets/demo-${name}-map.webp`, parts, {...look, tag}), picture(`assets/demo-${name}.jpg`, parts, look));
+// Soft round blots, drawn over the flat paintings as mist, candlelight, cloud shadow and smoke.
+const blots = {};
+const blot = (c, rgb, [x, y], rx, ry, a) => { const s = blots[rgb] ||= (() => { const s = sheet(128, 128), q = s.getContext('2d'), g = q.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(${rgb},${(1 + Math.cos(i / 8 * Math.PI)) / 2})`); q.fillStyle = g; q.fillRect(0, 0, 128, 128); return s; })(); c.globalAlpha = clamp(a, 0, 1); c.drawImage(s, x - rx, y - ry, rx * 2, ry * 2); c.globalAlpha = 1; };
+const NEAR = [[-.1, .57], [.04, .584], [.1, .607], [.22, .611], [.36, .652], [.46, .674], [.62, .689], [.78, .711], [1.1, .72]];
+function mist(c, t, at, W, H, level) {
+  c.save(); c.beginPath(); c.moveTo(...at(-.1, .4)); NEAR.forEach(p => c.lineTo(...at(...p))); c.lineTo(...at(1.1, .4)); c.clip();
+  for (let i = 0; i < 20; i++) blot(c, '255,226,170', at(.3 + (i * .377 + t * .005 * (1 + i % 3)) % .9, .6 + .032 * Math.sin(i * 2.1)), W * .2, H * (.03 + .02 * (i % 3)), level * (.3 + .3 * level));
+  c.restore();
+}
+function candles(c, t, at, W, H, level) {
+  const [x, y] = at(0, 0); c.fillStyle = `rgba(4,5,14,${(1 - level) * .72})`; c.fillRect(x, y, W, H); c.globalCompositeOperation = 'lighter';
+  [[.455, .075], [.468, .072], [.477, .072], [.344, .13], [.547, .155], [.553, .16], [.643, .14], [.65, .137], [.657, .14]].forEach((p, i) => { const f = .6 + .25 * Math.sin(t * 7 + i * 5) * Math.sin(t * 4.3 + i * 2) + .15 * Math.sin(t * 13 + i); blot(c, '255,150,50', at(...p), H * .13, H * .13, .3 * f * level); blot(c, '255,220,140', at(...p), H * .018, H * .026, .75 * f * level); });
+  c.globalCompositeOperation = 'source-over';
+}
+function clouds(c, t, at, W, H) {
+  for (let i = 0; i < 4; i++) blot(c, '30,36,58', at((i * .43 + t * .012) % 1.7 - .35, .3 + .22 * i), W * .32, H * .2, .42);
+  for (let i = 0; i < 16; i++) { const k = (i / 16 + t * .07) % 1; blot(c, '238,232,222', at(.8145 + k * .035 + Math.sin(i * 3 + t * .5) * .006 * k, .492 - k * .27), H * (.007 + k * .035), H * (.012 + k * .035), .42 * (1 - k) * Math.min(1, k * 9)); }
+}
 // Each part: centre x, centre y, zoom, half-width, half-height (as fractions of the picture), name.
-export const moor = picture('assets/demo-landscape.jpg', {
+export const moor = pair('landscape', {
   heather: [.6, .77, 1.5, .27, .13, 'Subdued purple'], fern: [.27, .85, 1.9, .16, .15, 'Young fern'], sky: [.5, .2, 1.2, .4, .18, 'Deep blue'], frost: [.78, .62, 1.7, .2, .09, 'White with frost'], spire: [.502, .585, 3, .05, .075, 'The village spire']
-}, {ground: '#2a3f6b', y: .5});
-export const forum = picture('assets/demo-forum.jpg', {
+}, {ground: '#2a3f6b', y: .5, live: mist, kind: 0, depth: .045, level: .45, control: 'Morning mist'});
+export const forum = pair('forum', {
   rostra: [.565, .55, 1.9, .13, .13, 'The Rostra'], curia: [.655, .17, 2, .11, .13, 'The Curia'], saturn: [.18, .32, 1.6, .18, .2, 'Temple of Saturn'], vesta: [.812, .645, 2, .1, .17, 'Temple of Vesta'], arch: [.875, .39, 2, .085, .14, 'Arch of Titus']
-}, {ground: '#cdb07e'});
-export const ball = picture('assets/demo-ball.jpg', {
-  dress: [.5, .62, 1.05, .4, .17, 'White tulle over pink satin'], slippers: [.53, .925, 2.2, .08, .055, 'White satin slippers'], gloves: [.265, .43, 1.8, .11, .14, 'White gloves'], pearls: [.503, .262, 2.8, .085, .03, 'A string of pearls'], lace: [.5, .305, 2.2, .19, .05, 'Bodice edged with lace'], eyes: [.49, .208, 3, .085, .035, 'Bright with excitement']
-}, {ground: '#2b1408', whole: true, y: .3});
+}, {ground: '#cdb07e', live: clouds, kind: 2, depth: .035});
+export const ball = pair('ball', {
+  dress: [.5000, .62, 1.05, .1333, .17, 'White tulle over pink satin'], slippers: [.5100, .925, 2.2, .0267, .055, 'White satin slippers'], gloves: [.4217, .43, 1.8, .0367, .14, 'White gloves'], pearls: [.5010, .262, 2.8, .0283, .03, 'A string of pearls'], lace: [.5000, .305, 2.2, .0633, .05, 'Bodice edged with lace'], eyes: [.4967, .208, 3, .0283, .035, 'Bright with excitement']
+}, {ground: '#2b1408', y: .36, max: 2.4, live: candles, kind: 1, depth: .03, level: .85, control: 'Candlelight'});
