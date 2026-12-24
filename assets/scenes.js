@@ -1,6 +1,6 @@
 // The five homepage drawings. Each factory takes a canvas and returns {size, frame, drag?, ...}.
 // Yellow always marks the thing the highlighted sentence is about.
-import {land, grid, mask, caffeine} from './scene-data.js?v=20261224c';
+import {land, grid, mask, caffeine} from './scene-data.js?v=20261224d';
 
 export const TAU = Math.PI * 2;
 export const YELLOW = '#f8ef3f';
@@ -323,103 +323,5 @@ export function string(ctx) {
       }
       from = this.now;
     }
-  };
-}
-
-/* A ribbed vault, built from pointed arches in perspective. */
-export function vault(ctx) {
-  const HALF = 1.5, BAY = 2.1, BAYS = 7, SPRING = 2.1, RISE = 1.75, EYE = 1.15;
-  // A pointed arch from two circular arcs; u runs from -1 to 1, result from 0 (springing) to 1 (crown).
-  const arch = u => { const r = 1.35, c = r - 1; return Math.sqrt(Math.max(0, r * r - (Math.abs(u) + c) ** 2)) / Math.sqrt(r * r - c * c); };
-  const ceil = (x, z) => SPRING + RISE * Math.max(arch(x / HALF), arch(z / BAY * 2 - 1));
-  let w, h, f, yaw = 0, pitch = .3, gy = 0, gp = .3;
-  function turn(x, y, z, cam) {
-    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const dz = z - cam, X = x * cy - dz * sy, Z = x * sy + dz * cy, Y = y - EYE;
-    return [X, Y * cp - Z * sp, Z * cp + Y * sp];
-  }
-  const NEAR = .12, flat = ([x, y, d]) => [w / 2 + x / d * f, h * .52 - y / d * f, d];
-  const view = (x, y, z, cam) => { const p = turn(x, y, z, cam); return p[2] < NEAR ? null : flat(p); };
-  // Stone colour from light (0 to 1), fading to a pale haze with distance.
-  const stone = (l, d) => { const k = clamp(d / 17, 0, .9), m = (a, b, c) => Math.round((a + (b - a) * l) * (1 - k) + c * k); return `rgb(${m(92, 236, 250)},${m(66, 196, 226)},${m(74, 150, 190)})`; };
-  function poly(pts, cam, fill) {
-    // Cut the shape at the near plane so stone beside the viewer still fills the frame.
-    const v = pts.map(p => turn(...p, cam)), q = [];
-    v.forEach((a, i) => {
-      const b = v[(i + 1) % v.length];
-      if (a[2] >= NEAR) q.push(flat(a));
-      if ((a[2] >= NEAR) !== (b[2] >= NEAR)) { const k = (NEAR - a[2]) / (b[2] - a[2]); q.push(flat(a.map((n, j) => n + (b[j] - n) * k))); }
-    });
-    if (q.length < 3) return;
-    ctx.beginPath(); q.forEach(p => ctx.lineTo(p[0], p[1])); ctx.closePath();
-    ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = fill; ctx.lineWidth = .8; ctx.stroke();
-  }
-  function rib(fn, cam, width, color, dash, shift) {
-    let prev = null;
-    ctx.strokeStyle = color; ctx.lineCap = dash ? 'round' : 'butt';
-    ctx.setLineDash(dash || []); ctx.lineDashOffset = shift || 0;
-    if (dash) {
-      // Drawn as two falls from the crown, so the marks run down both sides.
-      for (const side of [-1, 1]) {
-        ctx.beginPath(); let d = 0, on = false;
-        for (let i = 0; i <= 24; i++) { const p = view(...fn(.5 + side * i / 48), cam); if (p) { ctx.lineTo(p[0], p[1]); d = p[2]; on = true; } }
-        if (on) { ctx.lineWidth = clamp(width * f / d, 1.5, 9); ctx.stroke(); }
-      }
-      ctx.setLineDash([]); return;
-    }
-    for (let i = 0; i <= 28; i++) {
-      const p = view(...fn(i / 28), cam);
-      if (p && prev) { ctx.lineWidth = Math.max(1, width * f / p[2]); ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(p[0] + (p[0] - prev[0]) * .06, p[1] + (p[1] - prev[1]) * .06); ctx.stroke(); }
-      prev = p;
-    }
-  }
-  return {
-    size(W, H) { w = W; h = H; f = Math.max(w * .5, h * .72); },
-    frame(t) {
-      yaw += (gy + Math.sin(t * .17) * .05 - yaw) * .06; pitch += (gp - pitch) * .06;
-      const cam = .3 + (Math.sin(t * .12) + 1) * .25;
-      ctx.fillStyle = 'rgb(250,226,190)'; ctx.fillRect(0, 0, w, h);
-      const N = 8;
-      for (let b = BAYS - 1; b >= 0; b--) {
-        const z0 = b * BAY;
-        for (let j = N - 1; j >= 0; j--) {
-          const za = z0 + j / N * BAY, zb = z0 + (j + 1) / N * BAY, d = zb - cam;
-          for (const s of [-1, 1]) {
-            poly([[0, 0, za], [s * HALF, 0, za], [s * HALF, 0, zb], [0, 0, zb]], cam, stone(.42 + .12 * ((j >> 1) % 2), d));
-            poly([[s * HALF, 0, za], [s * HALF, SPRING, za], [s * HALF, SPRING, zb], [s * HALF, 0, zb]], cam, stone(s > 0 ? .5 : .3, d));
-          }
-          for (let i = 0; i < N * 2; i++) {
-            const xa = -HALF + i / N * HALF, xb = xa + HALF / N, xm = (xa + xb) / 2, zm = (za + zb) / 2;
-            const nx = (ceil(xb, zm - z0) - ceil(xa, zm - z0)) / (xb - xa), nz = (ceil(xm, zb - z0) - ceil(xm, za - z0)) / (zb - za);
-            const L = Math.hypot(nx, nz, 1), l = clamp(.42 + (nx * .5 + nz * .22) / L * .9, .05, 1);
-            poly([[xa, ceil(xa, za - z0), za], [xb, ceil(xb, za - z0), za], [xb, ceil(xb, zb - z0), zb], [xa, ceil(xa, zb - z0), zb]], cam, stone(l, d));
-          }
-        }
-        // Side walls above the springing, with a lit window in each bay.
-        for (const s of [-1, 1]) {
-          const wall = (inset, y0) => { const p = []; for (let i = 0; i <= 20; i++) { const u = -Math.cos(i / 20 * Math.PI) * inset; p.push([s * HALF, SPRING - .02 + RISE * arch(u / inset) * inset, z0 + (u + 1) / 2 * BAY]); } p.push([s * HALF, y0, z0 + (inset + 1) / 2 * BAY], [s * HALF, y0, z0 + (1 - inset) / 2 * BAY]); return p; };
-          poly(wall(1, SPRING - .05), cam, stone(s > 0 ? .5 : .3, z0 + BAY - cam));
-          poly(wall(.62, .75), cam, stone(.12, z0 + BAY - cam));
-          poly(wall(.5, .85), cam, s < 0 ? '#fff6d8' : '#ffe6b4');
-        }
-        const d = z0 - cam, dark = stone(.16, d + 1), lit = stone(.92, d + 1);
-        const diag = s => u => { const x = (u * 2 - 1) * HALF; return [x * s, ceil(x, u * BAY) - .02, z0 + u * BAY]; };
-        const cross = u => { const x = (u * 2 - 1) * HALF; return [x, SPRING + RISE * arch(x / HALF) - .03, z0]; };
-        for (const r of [diag(1), diag(-1), cross]) { rib(r, cam, r === cross ? .15 : .1, dark); rib(r, cam, r === cross ? .1 : .06, lit); }
-        for (const s of [-1, 1]) {
-          const p = v => [s * HALF, SPRING * v, z0];
-          rib(p, cam, .3, dark); rib(p, cam, .22, stone(.7, d + 1)); rib(v => [s * (HALF - .05), SPRING * v, z0], cam, .06, lit);
-        }
-        if (b < 5) {
-          for (const r of [diag(1), diag(-1), cross]) rib(r, cam, .035, YELLOW, [10, 16], -t * 34);
-          for (const s of [-1, 1]) {
-            const a = view(s * HALF * .97, SPRING, z0, cam), c = view(s * HALF * .97, 0, z0, cam);
-            if (a && c) { ctx.setLineDash([10, 16]); ctx.lineDashOffset = -t * 34; ctx.lineWidth = clamp(.045 * f / a[2], 1.5, 9); ctx.strokeStyle = YELLOW; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); ctx.setLineDash([]); }
-          }
-        }
-      }
-    },
-    drag(x, y, dx, dy) { gy = clamp(gy - dx * .003, -.6, .6); gp = clamp(gp + dy * .003, -.05, .85); },
-    nudge(dx, dy) { gy = clamp(gy + dx * .1, -.6, .6); gp = clamp(gp - dy * .1, -.05, .85); }
   };
 }
