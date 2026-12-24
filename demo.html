@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Open one of thirteen sample books, highlight a passage, and watch it become a moving diagram, map or illustration inside the page."><meta name="theme-color" content="#0b3d40"><title>Demo · AI Augmented Reading</title>
-<meta property="og:title" content="Open a book and see what it describes"><meta property="og:description" content="Thirteen sample chapters. Highlight a passage and it becomes a diagram, map or animation, right inside the text."><meta property="og:type" content="website"><meta property="og:url" content="https://aiaugmentedreading.com/demo.html"><meta property="og:image" content="https://aiaugmentedreading.com/assets/share.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/redesign.css?v=20261224b"><link rel="stylesheet" href="assets/home.css?v=20261224b"><link rel="stylesheet" href="assets/demo.css?v=20261224b"><script src="assets/site.js?v=20261224b" defer></script><script type="module" src="assets/demo.js?v=20261224b"></script></head><body class="home demo"><a class="skip" href="#main">Skip to content</a><nav class="site-nav" aria-label="Main navigation">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Open one of thirteen sample books, click a passage, and watch it become a moving diagram, map or illustration inside the page."><meta name="theme-color" content="#0b3d40"><title>Demo · AI Augmented Reading</title>
+<meta property="og:title" content="Open a book and see what it describes"><meta property="og:description" content="Thirteen sample chapters. Click a passage and it becomes a diagram, map or animation, right inside the text."><meta property="og:type" content="website"><meta property="og:url" content="https://aiaugmentedreading.com/demo.html"><meta property="og:image" content="https://aiaugmentedreading.com/assets/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/redesign.css?v=20261224c"><link rel="stylesheet" href="assets/home.css?v=20261224c"><link rel="stylesheet" href="assets/demo.css?v=20261224c"><script src="assets/site.js?v=20261224c" defer></script><script type="module" src="assets/demo.js?v=20261224c"></script></head><body class="home demo"><a class="skip" href="#main">Skip to content</a><nav class="site-nav" aria-label="Main navigation">
 <a href="index.html" class="brand"><span class="brand-symbol" aria-hidden="true">a</span><span>AI Augmented<br>Reading</span></a>
 <button class="menu-toggle" aria-controls="primary-links" aria-expanded="true" type="button">Menu</button>
 <ul class="nav-links" id="primary-links"><li><a href="index.html">Home</a></li><li><a href="technology.html">Technology</a></li><li><a href="usecases.html">Use cases</a></li><li><a href="licensing.html">Engagement</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul>
@@ -9,7 +9,7 @@
 </nav>
 <main id="main">
 <section id="shelf" aria-labelledby="shelf-title">
-<div class="shelf-head"><h1 id="shelf-title" tabindex="-1">Open a book and see what it describes.</h1><p>Each one has a passage underlined. Drag across it, and the page opens to show you.</p></div>
+<div class="shelf-head"><h1 id="shelf-title" tabindex="-1">Open a book and see what it describes.</h1><p>Each one has a passage underlined. Click it, and the page opens to show you.</p></div>
 <ul class="books">
 <li><a class="book" href="#planets" style="--c:#4a35a0;--t:#fff"><img src="assets/covers/planets.jpg" alt="" width="420" height="400"><span>The Expanding Universe</span></a></li>
 <li><a class="book" href="#heart" style="--c:#a42f34;--t:#fff"><img src="assets/covers/heart.jpg" alt="" width="420" height="400"><span>The Cardiovascular System</span></a></li>
@@ -35,7 +35,6 @@
 <p class="reader-source"></p>
 <p class="before"></p>
 <p class="passage-line"></p>
-<p id="reader-note" role="status"></p>
 <figure class="scene"><div>
 <div class="stage"><canvas></canvas><div class="tools"><div class="dial"></div><button type="button" data-pause>Pause motion</button><button type="button" data-close>Close and keep reading</button></div></div>
 <div class="say"><div class="say-text"><p class="say-words"></p><p class="say-note"></p></div><div class="say-steps"><button type="button" data-back>Previous</button><span class="say-count"></span><button type="button" data-on>Next phrase</button></div></div>

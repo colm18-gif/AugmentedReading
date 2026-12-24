@@ -1,7 +1,7 @@
 // The demo: a shelf of thirteen books. In each one the underlined passage opens a drawing beneath
 // it, and the words of the passage steer the drawing.
-import {books} from './demo-books.js?v=20261224b';
-import {mount, calm} from './stage.js?v=20261224b';
+import {books} from './demo-books.js?v=20261224c';
+import {mount, calm} from './stage.js?v=20261224c';
 
 const shelf = document.querySelector('#shelf'), reader = document.querySelector('#reader');
 const $ = (s, root = reader) => root.querySelector(s);
@@ -31,7 +31,7 @@ function show(book) {
     a.href = '#' + b.id; $('b', a).textContent = b.title; $('img', a).src = `assets/covers/${b.id}.jpg`;
   }
 
-  const figure = $('.scene'), box = $('.stage'), say = $('.say'), dial = $('.dial'), note = $('#reader-note');
+  const figure = $('.scene'), box = $('.stage'), say = $('.say'), dial = $('.dial');
   let stage = null, step = -1, timer = 0, touring = false;
   const ends = new AbortController(), till = {signal: ends.signal};
 
@@ -41,7 +41,7 @@ function show(book) {
     const p = phrases[i];
     phrases.forEach((q, n) => { q.node.classList.toggle('now', n === i); if (stage) q.node.setAttribute('aria-pressed', n === i); });
     $('.say-words').textContent = p ? p.words : 'The whole picture';
-    $('.say-note').textContent = p ? p.note : 'Step through the passage, or press any phrase in it.';
+    $('.say-note').textContent = p ? p.note : 'Step through the passage, or click any phrase in it.';
     $('.say-count').textContent = p ? `${i + 1} of ${phrases.length}` : `${phrases.length} phrases`;
     say.classList.toggle('on', !!p);
     if (!stage) return;
@@ -84,9 +84,7 @@ function show(book) {
     sync();
   }
 
-  function open(first = -1) {
-    note.textContent = '';
-    if (stage) return take(first);
+  function open() {
     figure.classList.add('open'); figure.inert = false; mark.classList.add('open');
     mark.removeAttribute('role'); mark.removeAttribute('tabindex'); mark.removeAttribute('aria-expanded');
     phrases.forEach(p => { p.node.tabIndex = 0; p.node.setAttribute('role', 'button'); });
@@ -99,8 +97,8 @@ function show(book) {
     if (!stage.scene.drag) canvas.tabIndex = -1;
     stage.scene.redraw = stage.redraw;
     setUpDial(stage.scene);
-    go(first);
-    if (first < 0 && !calm.matches) { touring = true; say.removeAttribute('aria-live'); tour(); } else stopTour();
+    go(-1);
+    if (!calm.matches) { touring = true; say.removeAttribute('aria-live'); tour(); } else stopTour();
     // Bring the drawing and its caption line into view, keeping the end of the passage when it fits.
     setTimeout(() => {
       if (!stage) return;
@@ -121,19 +119,11 @@ function show(book) {
     const i = phrases.findIndex(p => p.node.contains(target));
     if (!stage) open(); else if (i >= 0) take(i);
   };
-  mark.addEventListener('click', e => { if (getSelection().isCollapsed) press(e.target); });
+  mark.addEventListener('click', e => press(e.target));
   mark.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(e.target); } });
   $('[data-back]').addEventListener('click', () => take(step - 1), till);
   $('[data-on]').addEventListener('click', () => take(step + 1), till);
   $('[data-close]').addEventListener('click', () => shut(true), till);
-  document.addEventListener('pointerup', () => setTimeout(() => {
-    const s = getSelection();
-    if (s.isCollapsed || !reader.contains(s.anchorNode)) return;
-    if (!s.containsNode(mark, true)) { if (s.toString().trim().split(/\s+/).length > 3) note.textContent = 'No drawing is prepared for that sentence. Try the underlined passage.'; return; }
-    const hit = phrases.findIndex(p => s.containsNode(p.node, true)), all = phrases.filter(p => s.containsNode(p.node, true)).length;
-    s.removeAllRanges();
-    open(all === 1 ? hit : -1);
-  }), till);
   close = () => { ends.abort(); shut(false); };
 }
 
