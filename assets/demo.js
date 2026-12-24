@@ -1,7 +1,7 @@
 // The demo: a shelf of thirteen books. In each one the underlined passage opens a drawing beneath
 // it, and the words of the passage steer the drawing.
-import {books} from './demo-books.js?v=20261224e';
-import {mount, calm} from './stage.js?v=20261224e';
+import {books} from './demo-books.js?v=20261225q';
+import {mount, calm} from './stage.js?v=20261225q';
 
 const shelf = document.querySelector('#shelf'), reader = document.querySelector('#reader');
 const $ = (s, root = reader) => root.querySelector(s);
@@ -14,6 +14,7 @@ function show(book) {
   close?.(); close = null;
   $('.reader-source').textContent = book.source || ''; $('.reader-source').hidden = !book.source;
   $('h1').textContent = book.title; $('.before').textContent = book.before; $('.after').textContent = book.after;
+  const words = scene => scene?.solid && book.solid || book;
   $('figcaption').textContent = book.caption;
   const mark = el('mark', {tabIndex: 0}), phrases = [];
   for (const part of book.passage) {
@@ -89,14 +90,17 @@ function show(book) {
     mark.removeAttribute('role'); mark.removeAttribute('tabindex'); mark.removeAttribute('aria-expanded');
     phrases.forEach(p => { p.node.tabIndex = 0; p.node.setAttribute('role', 'button'); });
     // A fresh canvas and pause button each time, so nothing is left over from the last book.
-    const canvas = el('canvas', {tabIndex: 0}); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', book.alt);
+    const canvas = el('canvas', {tabIndex: 0}); canvas.setAttribute('role', 'img'); 
     $('canvas', box).replaceWith(canvas);
     const pause = $('[data-pause]', box); pause.replaceWith(pause.cloneNode(true));
     stage = mount(box, book.make, {onFrame: () => sync(), onTouch: stopTour});
     canvas.classList.toggle('fixed', !stage.scene.drag);
     if (!stage.scene.drag) canvas.tabIndex = -1;
     stage.scene.redraw = stage.redraw;
-    setUpDial(stage.scene);
+    const settle = () => { const w = words(stage.scene); $('figcaption').textContent = w.caption; canvas.setAttribute('aria-label', w.alt); setUpDial(stage.scene); };
+    settle();
+    // A drawing can change to its flat form part-way, which may not have the same control.
+    stage.scene.swapped = () => { if (stage) settle(); };
     go(-1);
     if (!calm.matches) { touring = true; say.removeAttribute('aria-live'); tour(); } else stopTour();
     // Bring the drawing and its caption line into view, keeping the end of the passage when it fits.

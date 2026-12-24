@@ -1,6 +1,6 @@
 // The abbey: a ribbed Gothic nave in WebGL. It raises itself pillar by pillar, then yellow runs
 // down the stone where the weight goes. Proportions are typical of the style, not one building.
-import {TAU, YELLOW, SANS, clamp, sheet, label} from './scenes.js?v=20261224e';
+import {TAU, YELLOW, SANS, clamp, sheet, label} from './scenes.js?v=20261225q';
 
 const HALF = 4.2, BAY = 5, SPRING = 6.6, RISE = 4.9, FIRST = -1, LAST = 8, EYE = 1.75;
 // A pointed arch from two circular arcs: u from -1 to 1 across the span, 0 at the springing, 1 at the crown.
@@ -202,7 +202,7 @@ export function engine() {
 // STEPS + 1 frames of building, then LOOP frames of the weight running down.
 export const FILM = {W: 1280, H: 700, STEPS: 24, LOOP: 12, eye: [.55, EYE, 1.1], pitch: .34, lens: (W, H) => Math.max(W * .37, H * .72), running: t => clamp((t - .94) / .06, 0, 1), period: 1 / .42};
 function film(redraw) {
-  const load = name => { const i = new Image(); i.onload = redraw; i.src = `assets/abbey/${name}.webp?v=20261224e`; return i; };
+  const load = name => { const i = new Image(); i.onload = redraw; i.src = `assets/abbey/${name}.webp?v=20261225q`; return i; };
   const loop = Array.from({length: FILM.LOOP}, (_, i) => load('run-' + i)), steps = Array.from({length: FILM.STEPS}, (_, i) => load('build-' + i));
   steps.push(loop[0]);
   const ready = i => i.naturalWidth > 0;
