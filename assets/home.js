@@ -1,6 +1,6 @@
 // Homepage: runs the drawings and opens them inside the chapter.
-import * as scenes from './scenes.js';
-import {mount, calm} from './stage.js';
+import * as scenes from './scenes.js?v=20261224b';
+import {mount, calm} from './stage.js?v=20261224b';
 
 document.querySelectorAll('[data-scene]').forEach(box => {
   const month = box.querySelector('input[type=range]');

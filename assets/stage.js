@@ -1,4 +1,6 @@
 // The runner behind every drawing: sizing, motion, pausing, dragging and arrow keys.
+// Files are addressed with ?v= so a browser never mixes this release with files it kept from the last.
+// Change the same value everywhere (demo.html, index.html, every import) when any of them changes.
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Runs one drawing in a box. Returns the handles a page needs to steer it.
